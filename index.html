@@ -697,6 +697,8 @@ article+article::before{background:var(--rule);opacity:.67}
   <div id="activity"></div>
  </div>
  <div class="pane" data-page="files" data-title="백업 및 복원" id="files" hidden>
+  <p id="toNew" hidden>여기에서 백업 파일을 저장한 뒤 <a href="https://lights.missionalbible.org/?backup=1">새 주소에서 가져오기</a>를 여세요. 이 주소의 기록은 그대로 유지됩니다.</p>
+  <p id="toOld" hidden>이전 주소에서 읽던 기록이 있나요? <a href="https://imtseoul.github.io/missionalbible-lights/?backup=1">이전 주소에서 백업 파일을 저장</a>한 뒤 이 화면으로 돌아와 가져오세요.</p>
   <h3>이 브라우저에서 내보내기</h3>
   <p>현재 사용자의 이름, 팔로우, 좋아요, 읽기 기록과 설정을 파일 하나에 저장합니다. 다른 사람이 열어 볼 수 없는 곳에 보관하세요.</p>
   <button id="exportFile">백업 파일 저장</button>
@@ -1847,6 +1849,8 @@ const panes=new Map([...journal.querySelectorAll('.pane')].map(el=>[el.dataset.p
 let pane='root',navStack=[],renaming=false
 function syncSettings(){
  $('#activeName').textContent=current.name
+ $('#toOld').hidden=location.hostname!=='lights.missionalbible.org'
+ $('#toNew').hidden=location.hostname!=='imtseoul.github.io'
  $('#readHint').textContent=choices.size[prefs.size]+' · '+choices.space[prefs.space]
  $('#mixHint').textContent=choices.mix[prefs.mix]
  $('#themeHint').textContent=choices.theme[prefs.theme]
@@ -2945,6 +2949,11 @@ $('#boot').remove()
 render()
 openSharedPost()
 clockTick()
+if(new URLSearchParams(location.search).get('backup')==='1'&&!location.hash){
+ openSettings()
+ enterPane('files',journal.querySelector('[data-page="root"] [data-go="files"]'))
+ history.replaceState(history.state,'',location.pathname)
+}
 if(routeKey()){
  const key=routeKey()
  if(location.hash!==linkFor(key))history.replaceState(history.state,'',linkFor(key))

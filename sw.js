@@ -4,7 +4,7 @@ const page=new URL('index.html',root).href
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(cacheName).then(async cache=>{
   const response=await fetch(page+'?shell=14',{cache:'reload'})
-  if(!response.ok||!(await response.clone().text()).includes('서비스 이용 안내'))throw Error('Unavailable')
+  if(!response.ok||!(await response.clone().text()).includes('id="toOld"'))throw Error('Unavailable')
   await cache.put(page,response)
   await self.skipWaiting()
  }))
