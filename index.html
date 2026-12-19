@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-u5JZEzVk7I9FgBUbL92H6BORVQImYRPktNxI4hiS9DI='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.6">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IvSunSrbdDm34+mZNoQ3Srob5xH1GLo4Chc1190AIWQ='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.7">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="lights">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="./favicon.png?v=6" type="image/png" sizes="64x64">
-<link rel="icon" href="./favicon.svg?v=6" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6" sizes="180x180">
-<link rel="manifest" href="./site.webmanifest?v=9">
+<link rel="icon" href="./favicon.png?v=7" type="image/png" sizes="64x64">
+<link rel="icon" href="./favicon.svg?v=7" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7" sizes="180x180">
+<link rel="manifest" href="./site.webmanifest?v=10">
 <title>lights</title>
 <meta name="description" content="성경과 신앙의 고전, 헬라어와 히브리어로 만나는 오늘의 말씀.">
 <link rel="canonical" href="https://lights.missionalbible.org/">
@@ -1966,7 +1966,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.6'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.7'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
