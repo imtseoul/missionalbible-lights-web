@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CMvu9mbrmpQN/hC0sJ/rJJYs3Y+E8WQxINtDZg+CxTU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-5XMnqm0WfkBggH1PyLSzlnSLWn/9rRJOslMJx9ZJpCE='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.2">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -628,10 +628,6 @@ article+article::before{background:var(--rule);opacity:.67}
 @media(prefers-reduced-motion:no-preference){
  .switchLine input:before{transition:transform .17s ease-out}
 }
-#translationNote{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:14px}
-#translationInfo{text-align:left;justify-content:flex-start}
-#dismissNote{flex:none;width:44px;margin-right:-10px}
-#dismissNote svg{width:17px}
 #optionalStats{margin-bottom:16px}
 #optionalStats p{font-size:14px;line-height:1.65;color:var(--muted);margin:4px 0 8px}
 #profileSearch{display:flex;align-items:center;gap:12px}
@@ -644,12 +640,11 @@ article+article::before{background:var(--rule);opacity:.67}
 @media(forced-colors:active){.switchLine input{appearance:auto}}
 dialog[aria-labelledby="title"][open]{animation:none}
 #profileSearch input{font-size:16px}
-#translationNote button{font-size:14px}
 .byline button.follow{min-height:24px}
 @media(pointer:coarse){.byline button.follow:after{inset:-9px -5px}}
 </style></head><body><noscript>lights에서 글을 읽으려면 브라우저의 자바스크립트를 켜세요.</noscript>
 <header><nav><button id="logo" aria-label="lights 홈"><svg viewBox="0 0 2513 1050" aria-hidden="true"><path fill="#2f294c" d="M27 696Q54 696 66 685Q78 675 81 655Q84 635 84 610V213Q84 196 85 173Q86 151 88 129Q72 130 51 131Q31 131 20 132V59Q65 59 96 54Q126 49 144 43Q162 36 169 30H221V603Q221 617 220 641Q219 666 217 688Q233 686 252 686Q270 685 280 685V759H27ZM326 696Q353 696 364 685Q376 675 379 655Q383 635 383 610V450Q383 432 384 410Q385 387 387 366Q371 367 350 367Q330 368 319 369V295Q364 295 394 291Q425 286 443 279Q461 272 468 266H520V603Q520 617 519 641Q518 666 516 688Q531 686 550 686Q569 685 579 685V759H326ZM446 190Q414 190 392 167Q371 144 371 111Q371 78 393 55Q416 32 446 32Q476 32 497 55Q518 78 518 111Q518 144 499 167Q479 190 446 190ZM831 1020Q749 1020 700 1002Q652 984 632 955Q611 926 611 894Q611 873 620 853Q629 833 649 814Q668 795 703 783Q664 772 648 748Q632 725 632 698Q632 673 652 641Q672 610 725 594Q685 577 659 542Q633 508 631 458Q629 401 660 356Q691 311 741 286Q791 261 846 261Q871 261 904 267Q937 274 961 291Q971 261 988 234Q1005 208 1029 191Q1053 174 1083 174Q1116 174 1133 191Q1150 208 1150 236Q1150 247 1145 261Q1139 275 1126 285Q1113 294 1090 294Q1076 294 1061 283Q1047 272 1044 257Q1031 261 1019 282Q1006 303 1004 319Q1032 344 1047 375Q1061 407 1061 444Q1061 500 1030 543Q998 586 949 610Q899 635 842 635Q830 635 814 634Q799 632 784 632Q763 632 749 640Q734 648 734 661Q734 679 762 686Q790 693 858 697Q932 701 987 716Q1043 731 1074 762Q1105 794 1105 850Q1105 892 1080 923Q1056 954 1016 976Q976 998 928 1009Q880 1020 831 1020ZM859 953Q928 953 963 928Q998 903 998 876Q998 856 983 843Q968 830 937 822Q907 814 859 813Q838 811 810 810Q782 809 761 805Q747 816 739 834Q731 851 730 868Q728 906 763 930Q799 953 859 953ZM846 570Q872 570 890 554Q908 538 917 512Q926 487 926 461Q926 428 917 396Q909 365 891 345Q873 325 845 325Q806 325 785 360Q764 395 764 439Q764 473 774 503Q783 534 802 552Q820 570 846 570ZM1426 696Q1453 696 1465 685Q1477 675 1480 655Q1484 635 1484 610L1483 473Q1482 410 1464 380Q1445 349 1405 349Q1381 349 1357 360Q1333 371 1317 385V603Q1317 617 1316 641Q1315 666 1313 688Q1329 686 1348 686Q1366 685 1376 685V759H1123V696Q1150 696 1162 685Q1174 675 1177 655Q1180 635 1180 610V213Q1180 196 1181 173Q1182 151 1184 129Q1168 130 1148 131Q1127 131 1116 132V59Q1161 59 1192 54Q1222 49 1240 43Q1258 36 1265 30H1317V315Q1336 299 1361 287Q1386 275 1412 268Q1438 261 1458 261Q1546 261 1584 311Q1621 362 1621 474V603Q1621 617 1620 641Q1619 666 1617 688Q1632 686 1651 686Q1669 685 1680 685V759H1426ZM1905 774Q1876 774 1849 767Q1822 760 1801 742Q1780 723 1767 686Q1755 649 1755 589L1757 356H1691V276Q1721 275 1749 256Q1777 236 1797 206Q1817 175 1823 141H1895L1894 276H2016V350L1894 353L1893 591Q1893 613 1897 635Q1902 656 1914 670Q1927 684 1951 684Q1964 684 1988 675Q2012 665 2039 626L2085 670Q2059 708 2031 730Q2003 751 1977 760Q1952 770 1932 772Q1913 774 1905 774ZM2317 774Q2276 774 2236 763Q2197 753 2175 736L2177 765H2103L2099 599H2162Q2165 628 2185 652Q2206 676 2238 690Q2271 704 2312 704Q2328 704 2343 700Q2358 695 2368 684Q2378 673 2378 656Q2378 638 2365 626Q2352 615 2328 604Q2303 594 2266 580Q2236 568 2206 556Q2176 543 2150 525Q2124 508 2109 481Q2094 455 2094 416Q2094 388 2104 360Q2115 333 2137 310Q2159 288 2193 274Q2228 261 2275 261Q2301 261 2334 269Q2368 277 2391 293V265H2464V436H2401Q2396 402 2378 378Q2360 354 2332 341Q2304 328 2269 328Q2245 328 2225 340Q2206 351 2206 379Q2206 401 2221 415Q2236 428 2263 436Q2290 445 2323 456Q2372 473 2411 495Q2449 517 2471 549Q2493 580 2493 625Q2493 676 2468 708Q2443 741 2403 758Q2363 774 2317 774Z"/></svg></button><button id="home" aria-label="홈" title="홈"></button><button id="following" aria-label="팔로잉" title="팔로잉"></button><button id="library" aria-label="좋아요" title="좋아요"></button><button id="settingsButton" aria-label="설정" title="설정" aria-haspopup="dialog" aria-controls="journal"></button></nav></header>
-<main><div id="pull" aria-hidden="true"><span></span></div><div class="bar"></div><div id="translationNote" hidden><button id="translationInfo">한국어 본문은 AI 번역입니다 · 출처 보기</button><button id="dismissNote" aria-label="번역 안내 닫기"></button></div><div id="boot" role="status"><div class="dots"><i></i><i></i><i></i></div></div><section></section><div id="empty" hidden></div><button id="more" aria-label="더 읽기"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="moreText">더 읽기</span></button></main>
+<main><div id="pull" aria-hidden="true"><span></span></div><div class="bar"></div><div id="boot" role="status"><div class="dots"><i></i><i></i><i></i></div></div><section></section><div id="empty" hidden></div><button id="more" aria-label="더 읽기"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="moreText">더 읽기</span></button></main>
 <dialog aria-labelledby="title"><div class="line"><h2 id="title">이미지 카드</h2><button id="close" aria-label="닫기"></button></div><img id="preview" alt=""><div class="cardBtns"><button id="sendCard">공유하기</button><button id="copyPost">링크 복사</button><a id="downloadCard" download>이미지 저장</a></div><input id="postAddress" aria-label="게시물 링크" readonly hidden><div id="cardStatus" role="status"></div></dialog>
 <div id="profile" hidden>
 <div class="profilebar"><button id="back" aria-label="뒤로 가기"></button><button id="topname" aria-label="프로필 맨 위로"></button><button id="sendLink" aria-label="프로필 공유"></button></div>
@@ -829,7 +824,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <button class="prefRow" data-go="rights" data-symbol="copyright">자료별 이용 조건</button>
  </div>
  <div class="pane prose" data-page="rights" data-title="저작권과 자료 이용" hidden>
-  <h3>인용과 이미지 공유</h3><p>© 2026 Missional Bible은 카드 디자인에 대한 표시입니다. 카드에 실린 글은 아래 자료별 이용 조건을 따릅니다. 공유할 때는 출처를 확인할 수 있도록 글 주소를 함께 보내 주세요.</p>
+  <h3>인용과 이미지 공유</h3><p>카드에 실린 글은 아래 자료별 이용 조건을 따릅니다. 공유할 때는 출처를 확인할 수 있도록 글 주소를 함께 보내 주세요.</p>
   <h3>성경</h3><p>신약과 헬라어 구절은 <a href="https://github.com/Faithlife/SBLGNT">SBLGNT</a>에서 발췌해 번역했습니다. Copyright 2010 by the Society of Biblical Literature and Logos Bible Software. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>에 따라 재배포할 때는 출처와 라이선스 링크를 표시하고, 내용을 바꾸었다면 그 사실을 밝혀 주세요.</p>
   <p>구약의 히브리어 자료는 <a href="https://github.com/openscriptures/morphhb">Open Scriptures Hebrew Bible</a>에서 확인할 수 있습니다. <a href="https://ebible.org/engwebp/copyright.htm"><i>World English Bible</i></a>은 퍼블릭 도메인입니다.</p>
   <h3>교부 문헌</h3><p><a href="https://patristics.missionalbible.org/rights.html">미셔널바이블 한국어 교부 문헌</a>에서 발췌한 번역에는 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>이 적용됩니다. 재배포할 때는 출처와 라이선스 링크를 표시하세요. 수정한 번역을 공유할 때는 변경 사실을 밝히고 같은 라이선스를 적용하세요.</p>
@@ -1962,7 +1957,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.1'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.2'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2106,7 +2101,7 @@ $('#eraseData').onclick=()=>{
    if(prefs.stats)localStorage.removeItem(visitKey)
    leaving=true
    active.clear()
-   for(const k of [likeKey,key,followKey,storageKey,eventKey,prefsKey,refreshKey,personal('lights-translation-seen'),personal('lights-speakers')])localStorage.removeItem(k)
+   for(const k of [likeKey,key,followKey,storageKey,eventKey,prefsKey,refreshKey,personal('lights-speakers')])localStorage.removeItem(k)
    setUser('')
   }
  }catch{warn('브라우저 저장 설정을 확인해 주세요.')}
@@ -2855,7 +2850,7 @@ function drawVerses(ctx,groups,family,ink){
 }
 function drawCard(i){
  const [t,pos,q]=data[i],{author,work}=source(i)
- const credit=profileName(author)+(t===5?' (WEB)':'')+' · '+work+' '+pos
+ const credit=profileName(author)+' · '+work+' '+pos
  const canvas=document.createElement('canvas')
  canvas.width=1080;canvas.height=1350
  const ctx=canvas.getContext('2d')
@@ -2917,12 +2912,7 @@ function drawCard(i){
  ctx.textBaseline='alphabetic'
  ctx.textAlign='left'
  ctx.font='500 23px "Lights Sans",sans-serif'
- ctx.fillText('© 2026 Missional Bible',96,1307)
- ctx.textAlign='right'
- ctx.font='500 22px "Lights Sans",sans-serif'
- ctx.fillText('lights.missionalbible.org/?post='+(i+1),985,1307,620)
- ctx.font='600 23px "Lights Sans",sans-serif'
- ctx.fillText(sourceNotice(i),985,1273,645)
+ ctx.fillText('Missional Bible',96,1304)
  ctx.restore()
  return {canvas,credit,q}
 }
@@ -3089,13 +3079,6 @@ send.onclick=async()=>{
 
 hydrate.observe(feed,{childList:true})
 hydrate.observe(timeline,{childList:true})
-$('#dismissNote').innerHTML=icon('close')
-$('#translationInfo').onclick=()=>{openSettings();enterPane('sources',$('#translationInfo'))}
-$('#dismissNote').onclick=()=>{
- $('#translationNote').hidden=true
- try{localStorage.setItem(personal('lights-translation-seen'),'true')}catch{}
-}
-$('#translationNote').hidden=!!readStore(personal('lights-translation-seen'),false)
 $('#boot').remove()
 countVisit()
 render()
