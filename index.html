@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wHsappkxzadtIElPxkeRONbmKfFr1L5eRVEjdOtoPII='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-u5JZEzVk7I9FgBUbL92H6BORVQImYRPktNxI4hiS9DI='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.6">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="lights">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="./favicon.png?v=5" type="image/png" sizes="64x64">
-<link rel="icon" href="./favicon.svg?v=5" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=5" sizes="180x180">
-<link rel="manifest" href="./site.webmanifest?v=8">
+<link rel="icon" href="./favicon.png?v=6" type="image/png" sizes="64x64">
+<link rel="icon" href="./favicon.svg?v=6" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=6" sizes="180x180">
+<link rel="manifest" href="./site.webmanifest?v=9">
 <title>lights</title>
 <meta name="description" content="성경과 신앙의 고전, 헬라어와 히브리어로 만나는 오늘의 말씀.">
 <link rel="canonical" href="https://lights.missionalbible.org/">
@@ -559,6 +559,7 @@ article+article::before{background:var(--rule);opacity:.67}
 .prefRow>svg,.userIcon svg{flex:none;width:21px;height:21px}
 .prefRow>.chev{margin-left:auto;width:17px;height:17px;color:var(--muted)}
 .prefRow .value{font-size:14px;color:var(--muted);margin-left:auto;text-align:right;font-weight:400}
+#installRow[aria-expanded="true"] .chev{transform:rotate(90deg)}
 .prefRow .value+.chev{margin-left:-8px}
 #journal .accountRow{padding:6px 0 4px;gap:14px}
 .accountRow strong{font-size:18px;font-weight:650;display:block;line-height:1.38}
@@ -687,7 +688,8 @@ dialog[aria-labelledby="title"][open]{animation:none}
   </div>
   <div class="prefGroup">
    <h3>lights</h3>
-   <button class="prefRow" data-go="install" id="installRow" data-symbol="addHome">홈 화면에 추가</button>
+   <button class="prefRow" id="installRow" data-symbol="install" hidden>설치</button>
+   <p id="installHint" hidden></p>
    <button class="prefRow" data-action="share" data-symbol="send">lights 공유</button>
    <button class="prefRow" data-go="info" data-symbol="info">lights 소개와 자료 출처</button>
    <button class="prefRow" data-go="policies" data-symbol="shield">개인정보와 이용 조건</button>
@@ -741,14 +743,6 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <p>팔로우한 계정 위주로 읽거나 다른 계정의 글을 더 자주 만날 수 있습니다. 다음 글을 불러올 때부터 적용됩니다.</p>
   <button class="prefLink" data-confirm="reset">추천 초기화</button>
   <p>지금까지 누른 좋아요와 읽기 기록을 앞으로의 추천에서 제외합니다. 내 기록과 팔로우는 그대로 유지됩니다.</p>
- </div>
- <div class="pane prose" data-page="install" data-title="홈 화면에 추가" hidden>
-  <p>홈 화면에서 lights 아이콘을 누르면 바로 피드가 열립니다.</p>
-  <button class="prefLink" id="installNow" hidden>이 기기에 설치</button>
-  <h3>iPhone과 iPad</h3><p>Safari에서 공유 버튼을 누르고 ‘홈 화면에 추가’를 선택하세요. ‘웹 앱으로 열기’가 보이면 켜고 ‘추가’를 누르세요.</p>
-  <h3>안드로이드</h3><p>Chrome에서 더보기 메뉴를 열고 ‘홈 화면에 추가’를 누른 뒤 ‘설치’ 또는 ‘바로가기 만들기’를 선택하세요.</p>
-  <p>홈 화면에서 기존 기록이 보이지 않으면 원래 쓰던 브라우저에서 기록을 백업한 뒤 가져오세요.</p>
-  <button class="prefRow" data-go="files" data-symbol="files">백업 및 복원</button>
  </div>
  <div class="pane" data-page="share" data-title="lights 공유" hidden>
   <p>아래 주소를 복사해 보내세요.</p>
@@ -861,17 +855,34 @@ try{
  const key=(id?'lights:'+id+':':'')+'lights-preferences-v1'
  paintTheme(JSON.parse(localStorage.getItem(key)||'{}').theme)
 }catch{}
-let installEvent
+let installEvent,installed=false
+const installRow=document.getElementById('installRow')
+const installHint=document.getElementById('installHint')
+const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+const androidChrome=/Android/.test(navigator.userAgent)&&/Chrome\//.test(navigator.userAgent)&&!/; wv\)|SamsungBrowser|EdgA/.test(navigator.userAgent)
+function syncInstall(){
+ installRow.hidden=installed||matchMedia('(display-mode: standalone)').matches||!!navigator.standalone||!(installEvent||appleMobile||androidChrome)
+ installHint.hidden=true
+ if(!installEvent&&!installRow.hidden){
+  installRow.setAttribute('aria-controls','installHint')
+  installRow.setAttribute('aria-expanded','false')
+ }else{
+  installRow.removeAttribute('aria-controls')
+  installRow.removeAttribute('aria-expanded')
+ }
+}
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault()
  installEvent=event
- document.getElementById('installNow').hidden=false
+ installed=false
+ syncInstall()
 })
 window.addEventListener('appinstalled',()=>{
+ installed=true
  installEvent=null
- document.getElementById('installRow').hidden=true
- document.getElementById('installNow').hidden=true
+ syncInstall()
 })
+
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
@@ -1931,7 +1942,7 @@ Object.assign(paths,{
  sun:'M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5',
  device:'M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5ZM11 18.5h2',
  sliders:'M3 7h4m5 0h9M3 17h10m5 0h3M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm6 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z',
- addHome:'M20 13v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6m5.5-2v7m-3.5-3.5h7M9 17v-5l3-2.5 3 2.5v5Z',
+ install:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
  info:'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM11 11h1v6m-1.5 0h3M12 7.3v.4',
  shield:'M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.5 12l2.4 2.5 5-5',
  message:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2ZM7.5 9h9m-9 4h6',
@@ -1955,7 +1966,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.5'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.6'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -1987,8 +1998,7 @@ function syncSettings(){
   if(node.matches('input'))node.checked=value
   else for(const btn of node.children)btn.setAttribute('aria-pressed',String(btn.dataset.value===value))
  }
- $('#installRow').hidden=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone
- $('#installNow').hidden=!installEvent
+ syncInstall()
 }
 function showPane(key,restore){
  pane=key
@@ -2117,13 +2127,20 @@ async function shareLights(btn){
   $('#siteAddress').select()
  }
 }
-$('#installNow').onclick=async()=>{
+installRow.onclick=async()=>{
  const event=installEvent
- if(!event)return
+ if(!event){
+  installHint.textContent=appleMobile?'Safari에서 공유 → 홈 화면에 추가를 선택하세요. ‘웹 앱으로 열기’가 보이면 켠 뒤 ‘추가’를 누르세요.':'Chrome 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 선택하세요.'
+  installHint.hidden=!installHint.hidden
+  installRow.setAttribute('aria-expanded',String(!installHint.hidden))
+  if(!installHint.hidden)installHint.scrollIntoView({block:'nearest'})
+  return
+ }
  installEvent=null
- $('#installNow').hidden=true
+ installRow.disabled=true
  try{await event.prompt();await event.userChoice}
- catch{warn('아래 안내에 따라 브라우저 메뉴에서 추가하세요.')}
+ catch{warn('브라우저 메뉴에서 설치를 선택하세요.')}
+ finally{installRow.disabled=false;syncInstall()}
 }
 journal.addEventListener('click',async e=>{
  const button=e.target.closest('button')

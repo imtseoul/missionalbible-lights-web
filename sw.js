@@ -1,12 +1,12 @@
-const name='missionalbible-lights-shell-20'
+const name='missionalbible-lights-shell-21'
 const root=new URL('./',self.location.href).href
 const page=new URL('index.html',root).href
-const offline=['site.webmanifest?v=8','icon-192.png?v=5','icon-512.png?v=5','apple-touch-icon.png?v=5','favicon.svg?v=5','favicon.png?v=5']
+const offline=['site.webmanifest?v=9','icon-192.png?v=6','icon-512.png?v=6','apple-touch-icon.png?v=6','favicon.svg?v=6','favicon.png?v=6']
  .map(path=>new URL(path,root).href)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(name)
- const response=await fetch(page+'?shell=20',{cache:'reload'})
- if(!response.ok||!(await response.clone().text()).includes('name="lights-release" content="1.0.5"'))throw Error('Missing release')
+ const response=await fetch(page+'?shell=21',{cache:'reload'})
+ if(!response.ok||!(await response.clone().text()).includes('name="lights-release" content="1.0.6"'))throw Error('Missing release')
  await cache.put(page,response)
  await Promise.allSettled(offline.map(url=>cache.add(new Request(url,{cache:'reload'}))))
  await self.skipWaiting()
