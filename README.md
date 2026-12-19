@@ -55,6 +55,8 @@ powered by 미셔널신학연구소
 
 교부 문헌은 [미셔널 바이블 한국어 교부 문헌](https://patristics.missionalbible.org/rights.html)의 한국어 AI 번역에서 대목 단위로 발췌했습니다. 본문은 그대로 두고 피드와 이미지 카드에 맞게 배치했습니다. 원자료 기여자와 개별 판본의 이용 조건은 위 링크에서 확인할 수 있습니다. 해당 번역과 그 개작에는 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)을 적용합니다.
 
+장 칼뱅의 『기독교 강요』는 [존 앨런 영어 번역본 제1권](https://www.gutenberg.org/ebooks/45001)에서, 『요한복음 주석』은 [바이블허브 영어 본문](https://biblehub.com/commentaries/calvin/john/1.htm)에서 AI로 번역했습니다. 『기독교 강요』의 숫자는 권·장·절이며 『요한복음 주석』에는 주석 대상 본문 범위를 표시합니다. 대괄호 안은 문맥에 따라 보충한 말입니다.
+
 신앙고백과 교리문답은 [미셔널 바이블 종교개혁 시대 신앙고백 문헌](https://confessions.missionalbible.org/rights/index.html)의 공개판 public-0.10에 수록된 한국어 AI 번역에서 발췌했습니다.
 
 히브리어 본문은 WLC에서 낭송 부호를 생략했습니다. 영어 성경은 eBible.org에서 공개한 [*World English Bible*](https://ebible.org/engwebp/)의 2020년 안정판입니다. 이 번역은 퍼블릭 도메인입니다.
