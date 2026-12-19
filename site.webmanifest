@@ -28,5 +28,19 @@
     }
   ],
   "id": "./",
-  "description": "내 길을 비추는 글. 성경과 신앙의 고전을 읽고 헬라어와 히브리어를 공부하세요."
+  "description": "내 길을 비추는 글. 성경과 신앙의 고전을 읽고 헬라어와 히브리어를 공부하세요.",
+  "categories": [
+    "books",
+    "education"
+  ],
+  "shortcuts": [
+    {
+      "name": "좋아요",
+      "url": "./?view=liked"
+    },
+    {
+      "name": "설정",
+      "url": "./?view=settings"
+    }
+  ]
 }
