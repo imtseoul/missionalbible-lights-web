@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-PEYkxvWbe7HUFdLx0EM3AYFCcD/h5Fo4+jtiVOmukcs='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.4">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-wHsappkxzadtIElPxkeRONbmKfFr1L5eRVEjdOtoPII='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.5">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1246,8 +1246,7 @@ function applyFollow(){
  }
 }
 function insertNext(k){
- const y=header.getBoundingClientRect().bottom
- const anchor=[...feed.children].find(el=>el.getBoundingClientRect().bottom>Math.max(80,y+24))
+ const anchor=[...feed.children].find(el=>el.getBoundingClientRect().bottom>=innerHeight)||feed.lastElementChild
  if(!anchor)return
  const existing=new Set([...feed.children].map(el=>+el.dataset.id))
  const pick=shuffled(channelPosts(k)).find(i=>!existing.has(i)&&!recent.slice(-12).includes(i))
@@ -1956,7 +1955,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.4'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.5'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2813,22 +2812,22 @@ function studyImage(ctx,t,q,ink,near,family){
 }
 
 function drawVerses(ctx,groups,family,ink){
- const measure=(size,wrap)=>{
+ const measure=(size,compact)=>{
   ctx.font='450 '+size+'px '+family
   const rows=[]
   let height=0
   for(const group of groups){
-   if(rows.length)height+=size*.65
+   if(rows.length)height+=size*(compact?.28:.55)
    for(const parts of group){
     let line='',indent=0
     const add=()=>{
      rows.push({line,indent,height})
-     height+=size*1.54
+     height+=size*(compact?1.38:1.52)
     }
     for(const part of parts){
      const next=line?line+' '+part:part
      if(ctx.measureText(next).width+indent<=896){line=next;continue}
-     if(!wrap||!line)return null
+     if(!line)return null
      add()
      indent=size*.85
      line=part
@@ -2837,10 +2836,10 @@ function drawVerses(ctx,groups,family,ink){
     add()
    }
   }
-  return height<=833?{rows,height}:null
+  return height<=(compact?920:850)?{rows,height}:null
  }
  let layout
- for(let size=76;size>=18&&!layout;size--)layout=measure(size,size<42)
+ for(let size=76;size>=18&&!layout;size--)layout=measure(size,false)||(size<=54&&measure(size,true))
  if(!layout)return null
  const top=85+(850-layout.height)*.54
  ctx.textBaseline='top';ctx.fillStyle=ink
