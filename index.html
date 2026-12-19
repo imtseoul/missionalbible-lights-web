@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1jDFLvdA+bncRzpyl+Yo0rvbUJYKm+h7ImN/8A2lhvA='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CMvu9mbrmpQN/hC0sJ/rJJYs3Y+E8WQxINtDZg+CxTU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.1">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1962,7 +1962,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.1'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2867,7 +2867,7 @@ function drawCard(i){
  ctx.fillStyle=paper;ctx.fillRect(0,0,1080,1350)
  ctx.fillStyle=sun;ctx.beginPath();ctx.arc(827,1164,87,0,Math.PI*2);ctx.fill()
  ctx.fillStyle=far;ctx.fill(new Path2D('M0 1250C340 1310 585 1180 853 1160Q1000 1140 1080 1080V1350H0Z'))
- ctx.fillStyle=near;ctx.fill(new Path2D('M0 1150C255 1110 390 1220 640 1260Q882 1304 1080 1230V1350H0Z'))
+ ctx.fillStyle=near;ctx.fill(new Path2D('M0 1150C255 1110 390 1180 640 1210Q882 1254 1080 1190V1350H0Z'))
  const family=getComputedStyle(document.documentElement).getPropertyValue('--serif').trim()
  function wrap(size){
   ctx.font='450 '+size+'px '+family
