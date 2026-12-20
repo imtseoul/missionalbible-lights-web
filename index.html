@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NzLTTS3fv09nBX0lOw66PqmQDAJWuuUxhnb1fVkj7qY='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.12">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CraMjfBBRaKNFidsa3fmRfWCKbTFo0ZhSPxrBgmSLUU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.13">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -508,6 +508,7 @@ main:has(#boot) #more{display:none}
 @media(max-width:540px){:root{--readingSize:19px}}
 @media(max-width:370px){:root{--readingSize:18px}}
 .quote,.logRow p,.sample .quote{font-size:calc(var(--readingSize)*var(--scale));line-height:var(--readingHeight)}
+.passageTitle{display:block;font:650 calc(16px * var(--scale))/1.45 var(--ui);letter-spacing:-.02em;color:var(--ink);margin:0 0 .48em;text-wrap:balance;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .quote.english{font-size:calc(21px*var(--scale));line-height:max(1.48,calc(var(--readingHeight) - .2))}
 .study .meaning{font-size:calc(18px*var(--scale));line-height:var(--readingHeight)}
 .study .example{font-size:calc(24px*var(--scale));line-height:max(1.48,calc(var(--readingHeight) - .16))}
@@ -1531,13 +1532,22 @@ function verseBody(parts,english){
  ).join(' ')+'</span>').join(' ')
  return (english?'<span class="quote english" lang="en">':'<span class="quote">')+lines+'</span>'
 }
+// In these editions the first alignment group is the article or chapter title.
+function passage(i){
+ const [,pos,text,,work]=data[i]
+ const article=work==='『성공회 39개조』'
+ const chapter=(work==='『웨스트민스터 신앙고백』'||work==='『제2스위스 신앙고백』')&&pos.endsWith('장 1항')
+ const title=(article||chapter)&&text.match(/^([^.!?\n]{1,44}?에 관하여) /u)
+ return title?{heading:title[1],body:text.slice(title[0].length)}:{heading:'',body:text}
+}
 function card(i){
  if(!ready(i))return lazyCard(i)
- let [t,pos,q]=data[i],{author,work}=source(i)
+ const [t]=data[i],{heading,body:q}=passage(i)
  const parts=verseParts(i)
  const long=!parts&&!isStudy(i)&&q.length>=215
  return `<article data-id="${i}">
 <div class="by">${postHeader(i)}</div>
+${heading?'<div class="passageTitle">'+heading+'</div>':''}
 ${long?`<div class="quote excerpt"><span class="read">${q}</span><button class="expand" aria-expanded="false" hidden>… 더 보기</button></div>`:`<div class="read">${parts?verseBody(parts,t===5):isStudy(i)?studyBody(i):'<span class="quote">'+q+'</span>'}</div>`}
 <div class="actions">
 <button class="like" title="좋아요" aria-label="좋아요" aria-pressed="${likes.includes(i)}">${icon('like')}</button>
@@ -1915,7 +1925,15 @@ function renderLog(){
      const parts=verseParts(i)
      if(parts)excerpt.innerHTML=verseBody(parts,data[i][0]===5)
      else if(isStudy(i))excerpt.innerHTML=studyBody(i,false)
-     else excerpt.textContent=data[i][2]
+     else{
+      const {heading,body}=passage(i)
+      excerpt.textContent=body
+      if(heading){
+       const label=document.createElement('span')
+       label.className='passageTitle';label.textContent=heading
+       excerpt.prepend(label)
+      }
+     }
     }catch{excerpt.textContent='연결을 확인하고 글을 다시 열어 주세요.'}
    }
    body.ontoggle=reveal
@@ -1987,7 +2005,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.12'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.13'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2691,7 +2709,7 @@ function fitExcerpt(box,force=false){
  const signature=[w,open,fontPass,getComputedStyle(box).fontSize,getComputedStyle(box).lineHeight].join('/')
  if(!force&&measured.get(box)===signature)return
  measured.set(box,signature)
- const full=data[Number(box.closest('article').dataset.id)][2]
+ const full=passage(Number(box.closest('article').dataset.id)).body
  text.textContent=full
  button.hidden=true
  const limit=parseFloat(getComputedStyle(box).lineHeight)*6+1
@@ -2796,10 +2814,10 @@ function remeasure(){fontPass++;fitAll(feed);fitAll(timeline)}
 document.fonts.ready.then(remeasure)
 document.fonts.addEventListener('loadingdone',remeasure)
 feed.onclick=timeline.onclick=e=>{
- const b=e.target.closest('button,.read,.excerpt')
+ const b=e.target.closest('button,.read,.excerpt,.passageTitle')
  if(!b)return
  const article=b.closest('article'),i=+article.dataset.id
- const body=b.matches('.read,.excerpt')
+ const body=b.matches('.read,.excerpt,.passageTitle')
  const twice=body&&pending?.article===article&&Math.hypot(pending.x-e.clientX,pending.y-e.clientY)<48
  cancelTap()
  if(b.matches('.retryPost')){queuePost(article);return}
@@ -2912,10 +2930,11 @@ function drawCard(i){
  ctx.fillStyle=far;ctx.fill(new Path2D('M0 1250C340 1310 585 1180 853 1160Q1000 1140 1080 1080V1350H0Z'))
  ctx.fillStyle=near;ctx.fill(new Path2D('M0 1150C255 1110 390 1180 640 1210Q882 1254 1080 1190V1350H0Z'))
  const family=getComputedStyle(document.documentElement).getPropertyValue('--serif').trim()
+ const {heading,body}=passage(i)
  function wrap(size){
   ctx.font='450 '+size+'px '+family
   let lines=[]
-  for(const paragraph of q.split(/\n+/)){
+  for(const paragraph of body.split(/\n+/)){
    if(lines.length)lines.push('')
    let line=''
    for(const word of paragraph.split(' ')){
@@ -2938,10 +2957,24 @@ function drawCard(i){
  if(y===null){
  let size=76,lines=wrap(size)
  const gap=work.endsWith('교리문답』')?1.54:.6
- const height=()=>lines.reduce((n,l)=>n+size*(l?1.54:gap),0)
+ let titleSize=42
+ if(heading){
+  do{ctx.font='650 '+titleSize+'px "Lights Sans",sans-serif'
+   if(ctx.measureText(heading).width<=896)break
+   titleSize--
+  }while(titleSize>26)
+  ctx.font='450 '+size+'px '+family
+ }
+ const titleHeight=heading?titleSize*1.85:0
+ const height=()=>lines.reduce((n,l)=>n+size*(l?1.54:gap),titleHeight)
  while(height()>833&&size>22)lines=wrap(size-=1)
  y=85+(850-height())*.54
  ctx.textBaseline='top';ctx.fillStyle=ink
+ if(heading){
+  ctx.save();ctx.fillStyle=near;ctx.font='650 '+titleSize+'px "Lights Sans",sans-serif'
+  ctx.fillText(heading,92,y,896);ctx.restore()
+  y+=titleHeight
+ }
  for(const line of lines){
   if(line)ctx.fillText(line,92,y)
   y+=size*(line?1.54:gap)
@@ -2962,7 +2995,7 @@ function drawCard(i){
  ctx.font='500 23px "Lights Sans",sans-serif'
  ctx.fillText('© 2026 Missional Bible',96,1307)
  ctx.restore()
- return {canvas,credit,q}
+ return {canvas,credit,q:heading?heading+'\n'+body:q}
 }
 function sourceNotice(i){
  const t=data[i][0],url=source(i).url
