@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-0fQ4NA+2VbWwbMZ6AdSxwFNxRmALeu/ufmn/Dtbjnuo='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.33">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-cJ5RZlFhRyqPfrWHgwPk/rRYbMoSpQ8ZrQ5RhECNbwQ='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.34">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1083,135 +1083,50 @@ function essayCredit(i){
  const href=encodeURI(data[i][5]).replaceAll("'",'%27')
  return '<span class="essayLicense"><a href="'+href+'" target="_blank" rel="noopener noreferrer" aria-label="TGC 영어 원문">TGC</a> · 번역 발췌 · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></span>'
 }
-// Each silhouette has a stable owner. Coordinates use the same 64-unit grid on both surfaces.
-const tones=[
- 'dcebf4 91bacd 397990 143750 fff4cd',
- 'f8e4bf edac70 c15d3c 64333c fff9e0',
- 'dfefe0 91c49c 39816a 123d39 fff4c8',
- 'e7e1fa b4a2df 705ba1 342956 fff1bc',
- 'ffefc9 e9be59 b4772c 483950 fffcf0',
- 'd5efed 77bec1 277a87 103d55 ffe2a3',
- 'fee1d6 e49c95 b85368 552944 fff2cd',
- 'e4ebcb b4c37a 65844c 293d32 fff2b1',
- 'dae4fb 90a9e4 4d65b0 222e60 ffe288',
- 'f4e8d6 d9b394 a2765d 473236 fff9e0'
-].map(s=>s.split(' ').map(c=>'#'+c))
-// A paper backdrop, two inks, a deep silhouette and a highlight.
-const plates={
- '바울':[0,'w46 18 7','dM30 7v36H10Z','bM34 17l18 26H34Z','dM8 46h48L45 58H19Z','mM-5 55Q8 50 30 56T70 53V68H-5Z'],
- '잠언의 지혜자':[9,'b32 27 22','dM11 31h42Q50 47 36 47v5h9v5H19v-5h9v-5Q13 44 11 31','mM28 29Q19 20 34 6Q44 21 35 29','wM30 29Q28 24 33 18L35 29'],
- '솔로몬':[4,'b32 39 23','dM10 19l12 12 10-17 10 17 12-12-5 25H15ZM16 48H48v5H16Z','w32 35 4','m32 10 3'],
- '지혜자들':[7,'mM9 58V28a9 9 0 0 1 18 0v30','bM38 58V28a9 9 0 0 1 18 0v30','dM21 65V21a11 11 0 0 1 22 0v44','w32 25 5'],
- '아굴':[5,'w21 17 10','bM-4 35L33 20l40 16v34H-4','dM-5 50L17 34l12 6 13-26 31 45v11H-5','mM-5 45Q25 42 70 63v7H-5'],
- '예수님':[1,'mM-80 47Q-15 23 32 36T144 40V75H-80Z','w32 25 15','dM-80 67Q-5 24 35 45T144 44V75H-80Z','bM-80 59Q-10 70 32 48T144 64V76H-80Z','wM32 48Q7 56 23 68H42Q19 58 32 48'],
- '마리아':[8,'dM0 0h64v64H0Z','mM-8 43Q12 32 38 44T75 30V70H-8','wM33 6Q35 26 51 27Q35 29 33 49Q30 29 14 27Q30 26 33 6','b14 14 2','b50 40 2.5','bM-5 61Q23 53 69 46V70H-5'],
- '천사':[3,'mM32 58Q8 50 6 15Q26 18 32 44Q38 18 58 15Q56 50 32 58','wM9 22Q22 26 32 50Q42 26 55 22Q50 46 32 55Q14 46 9 22','d32 17 7'],
- '사도 요한':[5,'dM0 0h64v64H0','wM37 8a21 21 0 1 0 16 29A21 21 0 0 1 37 8','bM42 12l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z','mM-6 56Q12 42 38 52T70 45v26H-6'],
- '세례 요한':[0,'bM0 0h64v64H0','wM32 5C29 14 17 23 17 32A15 15 0 0 0 47 32C47 23 35 14 32 5','mM-4 38Q4 33 19 39T48 39T73 39V68H-4','dM-4 47Q4 42 19 48T48 48T73 48V68H-4','wM-4 56Q4 51 19 57T48 57T73 57V68H-4'],
- '베드로':[5,'w32 24 19','dM6 36Q20 16 41 31l13-9v25L41 38Q20 53 6 36','w17 34 2.5','bM0 51Q15 43 32 51T64 51v14H0','mM0 58Q15 50 32 58T64 58v14H0'],
- '다윗':[3,'b32 30 23','dM8 19q25 4 34-10l11 6-4 6-4-2Q60 54 19 56L13 26H8ZM21 28l4 20Q47 45 38 23Z','mM26 26h3v22h-3ZM33 24h3v22h-3Z','w14 15 4'],
- '하나님':[4,'dM0 0h64v64H0','bM31 0h3l1 64h-5ZM0 30h64v4H0ZM5 9l4-4 50 50-4 4ZM5 55L55 5l4 4L9 59Z','m32 32 19','b32 32 15','w32 32 10'],
- '모세':[1,'w42 18 11','bM-60 45L13 18l35 37 44-30v52H-60','dM-12 63L31 12l45 51v10H-12','pM20 25l11-13 12 14-11-4-5 6-2-5Z','mM-11 45L23 61l42-29v35H-11'],
- '요셉':[8,'dM0 0h64v64H0','w21 19 9','b45 17 5','mM0 39Q23 30 64 49v20H0','bM-10 66Q24 32 70 30v39H-10','dM-5 69Q43 43 69 44v24'],
- '모세와 이스라엘 자손':[0,'w32 19 12','mM-4 65V14Q24 4 25 33L14 25Q8 41 31 64ZM68 65V14Q40 4 39 33l11-8Q56 41 33 64Z','dM-4 31L23 66H0ZM68 31L41 66H68Z','bM26 66l6-33 6 33'],
- '룻':[4,'bM-6 54Q29 27 76 38v39H-6','dM30 68v-48h4v48','mM32 26Q19 14 32 4Q45 14 32 26','dM32 38Q14 37 12 19Q28 22 32 38M32 50Q13 49 12 33Q28 35 32 50M32 31Q34 16 50 13Q48 29 32 31M32 45Q35 30 52 28Q49 44 32 45'],
- '이사야':[6,'b42 22 15','dM11 56Q12 25 51 9Q50 40 32 40L37 31L24 42L17 56Z','wM14 53L45 16L22 49Z'],
- '아이의 아버지':[9,'mM-3 66V48Q19 15 41 50v19','d19 22 10','wM27 67V46Q42 30 58 47v20','d43 30 7'],
- '누가':[2,'b32 33 24','dM25 7h14v26q14 6 11 21H14q-3-15 11-21ZM22 7h20v6H22','wM20 44Q25 40 31 44T45 44l1 6H18Z','p30 23 3'],
- '야고보':[7,'mM29 65V25h5v40','dM32 40Q7 44 7 20Q30 18 32 40M32 32Q31 9 56 11Q55 35 32 32','bM32 54Q35 35 56 36Q54 55 32 54','w17 12 5'],
- '시편 기자':[3,'dM0 0H64V64H0','bM-4 44Q31 59 68 25V64H-4','wM23 16l25-6v32h-5V21l-15 4v23h-5Z','w20 47 8','w40 41 8'],
- '아우구스티누스':[6,'b32 33 23','dM31 57Q2 39 13 27Q22 19 32 31Q42 19 51 27Q62 39 31 57','mM31 26Q20 19 34 4Q44 20 31 26','wM32 48Q23 41 32 31Q41 41 32 48'],
- '디다케':[2,'b32 32 23','dM8 14Q24 13 32 21Q40 13 56 14v33Q42 45 32 54Q22 45 8 47Z','wM12 18Q23 18 30 24v22Q21 41 12 42M52 18Q41 18 34 24v22Q43 41 52 42','mM39 18v16l4-4 4 4V17Z'],
- '폴리카르포스':[7,'dM22 4Q51 22 31 60Q4 37 22 4','wM21 6L33 58L27 43L18 35L26 38L23 24L16 17L23 20Z','mM35 55Q36 26 56 25Q56 48 35 55'],
- '이그나티우스':[1,'dM13 37Q11 30 20 18Q19 31 26 29Q34 25 30 4Q59 27 49 45A19 19 0 0 1 13 37','bM22 45Q21 38 37 24Q34 33 41 39C52 60 19 63 22 45','wM32 58Q22 50 33 38Q42 52 32 58'],
- '디오그네토스에게 보낸 편지':[9,'b32 30 24','dM8 19H56V47H8Z','mM8 47l24-19 24 19','wM8 19h48L32 37Z','b32 35 6'],
- '카이사레아의 바실리오스':[2,'dM29 61L32 4L35 61','mM28 28Q8 24 13 10Q28 11 28 28M36 28Q56 24 51 10Q36 11 36 28','bM28 45Q9 45 6 28Q28 29 28 45M36 45Q55 45 58 28Q36 29 36 45','dM28 59Q14 58 13 47Q25 47 28 59M36 59Q50 58 51 47Q39 47 36 59'],
- '테르툴리아누스':[0,'mM9 13H55V20H9ZM15 23H22V47H15ZM28 23H36V47H28ZM42 23H49V47H42Z','dM7 50H57V56H7Z','bM8 10L32 3L56 10Z'],
- '로마의 클레멘스(전승)':[5,'b32 31 24','d32 14 9','w32 14 4','dM29 20h6v27Q46 44 48 36L42 35L56 27Q56 50 32 57Q8 50 8 27L22 35L16 36Q18 44 29 47ZM19 24H45V30H19Z'],
- '아타나시우스':[8,'m32 32 26','dM32 6L5 48H59Z','wM32 18L17 43H47Z','b32 34 6'],
- '밀라노의 암브로시우스':[4,'dM32 7L45 15V30L32 38L19 30V15Z','bM16 33L29 41V56L16 64L3 56V41ZM48 33L61 41V56L48 64L35 56V41Z','w32 23 6'],
- '바르나바(전승)':[1,'mM17 17Q8 13 10 7H54Q56 13 47 17V48Q56 52 54 58H10Q8 52 17 48Z','wM19 16H44V48H19Z','dM23 24H41V28H23ZM23 33H36V37H23ZM13 48H47V54H13Z'],
- '클레멘스 2서 기록자':[3,'b32 32 24','dM12 22H30V38Q30 47 16 49V43Q24 42 24 36H12ZM35 22H53V38Q53 47 39 49V43Q47 42 47 36H35Z'],
- '스미르나 교회':[6,'b32 24 18','dM0 57L11 43V31L27 42V25L40 12L53 25V42L64 36V66H0Z','wM36 53V36a4 4 0 0 1 8 0v17'],
- '아테나고라스':[9,'dM3 26L32 6L61 26Z','bM10 29H54V34H10Z','mM14 37H50V53H14Z','pM28 54V45a4 4 0 0 1 8 0V54','w32 19 4'],
- '안티오키아의 테오필로스':[2,'b32 32 25','mM8 30L30 8V30ZM34 56V34H56Z','dM34 8L56 30H34ZM8 34H30V56Z','w32 32 9'],
- '니케아 공의회':[4,'d32 32 26','p32 32 18','b32 32 10','w32 11 5','w14 43 5','w50 43 5'],
- '콘스탄티노폴리스 공의회 전승':[0,'w42 14 9','dM7 60V37H57V60Z','mM13 34Q13 20 32 8Q51 20 51 34Z','pM28 61V45a4 4 0 0 1 8 0v16M15 56V44h6v12M43 56V44h6v12'],
- '이레네우스':[2,'dM13 17C13 3 32 4 32 21C32 4 51 3 51 17Q51 32 32 34Q13 32 13 17','mM13 47C13 61 32 60 32 43C32 60 51 61 51 47Q51 32 32 30Q13 32 13 47','w32 32 7'],
- '유스티노스':[3,'dM13 11Q32 18 51 11V33Q51 46 32 58Q13 46 13 33Z','bM32 19Q42 19 46 17V33Q46 44 32 51Z','wM29 22H35V30H42V35H35V45H29V35H22V30H29Z'],
- '오리게네스':[7,'dM7 25H17V47H7ZM21 15H31V47H21Z','mM35 18L44 14L55 44L46 47Z','bM5 49H59V54H5Z','wM7 33H17V37H7ZM21 21H31V25H21Z'],
- '키프리아누스':[5,'dM30 64V8H34V64','mM32 7Q6 8 4 29Q14 16 32 17Q50 16 60 29Q58 8 32 7','bM32 20Q7 23 11 48Q17 29 32 28Q47 29 53 48Q57 23 32 20'],
- '요한 크리소스토모스':[4,'dM5 34Q32 47 59 34Q55 54 32 54Q9 54 5 34','mM30 32V6H35V32ZM19 35L9 16L15 13L24 33ZM40 33L49 13L55 16L45 35Z','w32 41 5'],
- '나지안조스의 그레고리오스':[3,'dM0 0H64V64H0','m32 22 15','b21 40 15','w43 40 15','p32 32 7'],
- '마르틴 루터':[6,'m32 16 12','m48 28 12','m42 46 12','m22 46 12','m16 28 12','w32 32 14','dM29 21H35V28H41V33H35V43H29V33H23V28H29Z'],
- '웨스트민스터 신학자 회의':[0,'bM0 12H64V54H0','dM8 64V20L13 9L18 20V34H24V14L32 4L40 14V34H46V20L51 9L56 20V64','wM29 47V24L32 18L35 24V47ZM12 52V39H16V52ZM48 52V39H52V52Z'],
- '팔츠 선제후령 교회':[1,'dM0 44H64V67H0','bM6 44V29L22 13L38 29V44','mM28 45V27L43 8L58 27V45','wM36 47V35a6 6 0 0 1 12 0v12'],
- '귀도 드 브레':[8,'mM8 50L25 9L54 20L37 59Z','wM14 47L28 15L50 23L36 54Z','dM19 35L45 44L42 51L16 42Z','b30 40 6'],
- '잉글랜드 교회':[6,'dM8 55V29Q9 16 22 9Q33 14 34 26Q36 17 45 12Q56 20 56 34V55Z','bM13 54V29Q14 21 22 16Q30 21 30 30V54','wM38 54V32Q39 26 45 20Q51 28 51 34V54'],
- '도르트 총회':[5,'mM3 47V22H61V47Z','dM5 51V38a11 11 0 0 1 22 0v13h10V38a11 11 0 0 1 22 0v13V22H5Z','wM22 20L32 8L42 20Z','bM-4 52Q14 45 32 52T68 52V64H-4Z'],
- '하인리히 불링거':[7,'dM10 17L32 9L54 17V47L32 55L10 47Z','wM15 20L29 15V48L15 43ZM35 15L49 20V43L35 48Z','mM21 16V36L24 32L27 36V14Z'],
- '작센 선제후 등 독일 루터파 제후와 도시들':[3,'mM13 8H51V41L32 58L13 41Z','bM13 8H32V50L13 32M32 8H51V15L32 34','dM13 10L51 37V43L46 48L13 23Z'],
- '장 칼뱅':[1,'dM4 42L13 36Q18 34 30 39H42Q48 39 46 44H29L46 47L60 32Q64 37 53 51L43 56L18 52L11 57Z','mM32 34C0 14 27 3 32 17C37 3 64 14 32 34','wM32 26Q26 20 33 13Q39 21 32 26'],
- '울리히 츠빙글리':[5,'dM12 19L17 7L22 19V48H12ZM37 19L42 7L47 19V48H37Z','mM15 48V31L31 21L51 34V53Z','w32 36 6','bM0 49L64 44V64H0'],
- '필리프 멜란히톤':[9,'dM14 42H39L46 56H7Z','mM25 39Q29 9 55 7L51 22L42 25L49 26Q41 38 25 39Z','wM24 44L49 13L30 43Z','bM16 36H37V41H16Z'],
- '존 녹스':[8,'dM25 62V25L32 3L39 25V62Z','mM-6 60L14 23L24 39L32 32L46 21L70 61V70H-6','wM29 36V27H35V36Z','bM-2 45L72 58V70H-2'],
- '조너선 에드워즈':[4,'dM0 0H64V64H0','mM10 61V49H54V61','bM23 55V30H41V55','wM32 28Q17 22 33 5Q45 20 32 28','wM23 30H41V34H23Z'],
- '존 웨슬리':[1,'w21 18 12','bM-4 21Q26 37 68 24V71H-4','dM-5 34Q29 29 70 58V70H-5','pM39 31C65 44 9 40 46 66H17C-5 36 60 41 39 31'],
- '조지 휫필드':[2,'w43 19 11','bM0 36Q22 28 64 41V64H0','dM18 60V26H23V60M4 24L18 4L34 24ZM3 34L18 15L36 34','mM0 50Q26 35 68 55V68H0'],
- '찰스 스펄전':[9,'b32 29 22','dM7 20H57L50 34H41V56H23V34H14Z','wM12 16L29 12V19L12 18ZM35 12L52 16V18L35 19Z','mM28 29H36V52H28Z'],
- '드와이트 무디':[1,'dM0 0H64V64H0','bM16 22H48L43 49H21Z','pM23 26h18l-3 18H26Z','mM18 18L28 9H36L46 18ZM17 52H47V56H17Z','w32 34 6'],
- '아브라함 카이퍼':[0,'dM29 31H35L40 63H24Z','mM35 28L41 5L53 12L36 30M29 34L23 57L11 50L28 32M29 28L6 22L13 10L31 27M35 34L58 40L51 52L33 35','w32 31 6'],
- '헤르만 바빙크':[7,'dM10 23H49V14H10ZM14 36H55V26H14ZM8 50H49V39H8Z','mM13 42H49V47H13M14 29H50V33H14','wM16 17H49V20H16Z'],
- 'J. 그레셤 메이천':[8,'mM0 0H64V64H0','dM8 57L30 12V57Z','wM34 12L56 57H34Z','bM0 49L64 36V47L0 60Z'],
- 'G. K. 체스터턴':[3,'dM0 0H64V64H0','wM6 32Q32 4 58 32Q32 60 6 32','m32 32 13','d32 32 7','w35 28 3'],
- '돈 카슨':[0,'mM9 18L30 10V45L9 53Z','dM34 10L55 18V53L34 45Z','wM18 29L32 17L46 29L32 41Z'],
- '토머스 슈라이너':[5,'dM0 0H64V64H0','bM9 11H27V29H9ZM37 35H55V53H37Z','wM9 35H27V53H9ZM37 11H55V29H37Z','m32 32 10'],
- '매튜 배럿':[6,'mM9 53V31a23 23 0 0 1 46 0V53H45V31a13 13 0 0 0-26 0V53Z','dM24 53V31a8 8 0 0 1 16 0V53Z','w32 35 4'],
- '번 포이트레스':[8,'dM4 32L32 5L60 32L32 59Z','bM16 32L32 17L48 32L32 47Z','w32 32 7','mM4 32H60L32 59Z'],
- '칼 트루먼':[9,'dM13 11H51L33 32L51 53H13L31 32Z','bM23 16H41L32 26ZM22 48L32 37L42 48Z'],
- '게리 밀러':[2,'dM28 53Q4 51 6 20Q26 28 28 53','mM36 53Q60 51 58 20Q38 28 36 53','bM32 43Q14 25 32 5Q50 25 32 43'],
- '폴 윌리엄슨':[3,'dM12 7H46A17 17 0 0 1 46 41H38V30H46A6 6 0 0 0 46 18H12Z','mM52 57H18A17 17 0 0 1 18 23H26V34H18A6 6 0 0 0 18 46H52Z','b32 32 5'],
- '헬라어 공부':[8,'α'],'히브리어 공부':[2,'א'],'영어 성경':[3,'N']
-}
-const topicPlates=[
- [0,'w32 31 18','mM0 42L18 28L32 41L47 22L64 40V64H0','dM0 39Q26 54 64 38V64H0'],
- [2,'mM32 54Q2 50 9 10Q35 16 32 54','dM32 54Q61 50 55 10Q29 16 32 54'],
- [9,'dM8 52V30a24 24 0 0 1 48 0V52Z','bM20 55V31a12 12 0 0 1 24 0V55Z'],
- [1,'mM32 4Q75 55 32 59Q-9 55 32 4','wM32 32Q51 54 32 56Q13 54 32 32'],
- [7,'mM8 12L29 22V57L8 47Z','dM56 12L35 22V57L56 47Z'],
- [3,'dM32 6L56 46H8Z','w32 32 10']
+// Keep the original three abstract prints and the corresponding panoramic artwork.
+const profilePrints=[
+'<path fill="#a3c2ed" d="M0 0h32v44H0z"/><circle cx="19" cy="15" r="7" fill="#fff9db"/><path fill="#4069a4" d="M0 23Q18 29 32 17V44H0Z"/><path fill="#193f76" d="M0 26Q18 22 32 35V44H0Z"/>',
+'<path fill="#174d43" d="M0 0h32v44H0z"/><path fill="#94c3a6" d="M5 44V22Q5 4 26 4Q26 21 5 26M7 44Q7 25 32 22V44Z"/><path fill="#e0ebc8" d="M6 38Q4 18 0 16V0Q14 10 6 38"/>',
+'<path fill="#e7d7b6" d="M0 0h32v44H0z"/><path fill="#483f63" d="M0 44V25Q0 6 22 6V44Z"/><path fill="#a399bd" d="M11 44V34Q11 15 32 15V44Z"/><path fill="#fff4d7" d="M22 44V16Q11 21 11 34V44Z"/>'
 ]
-const bookPlate=[0,'dM12 16Q23 14 30 20V51Q22 45 12 47ZM52 16Q41 14 34 20V51Q42 45 52 47Z']
-function plateFor(i,k){
- if(k?.startsWith('c'))return topicPlates[Number(k.slice(1))]
- if(k?.startsWith('w'))return bookPlate
- return plates[source(i).author]||topicPlates[topicOf(i)]||bookPlate
+const profileScenes=[
+ '<rect width="800" height="260" fill="#c8e1f8"/><circle cx="585" cy="100" r="56" fill="#fff6d6"/><path fill="#93b8dc" d="M0 145Q83 65 204 120T414 140T665 113L800 60V260H0Z"/><path fill="#537fb6" d="M0 92Q130 104 224 153T460 157Q600 110 800 190V260H0Z"/><path fill="#30558b" d="M0 195Q120 132 286 180T550 180Q628 160 800 110V260H0Z"/><path fill="#173a6b" d="M0 144Q134 165 253 211T536 221T800 165V260H0Z"/>',
+ '<rect width="800" height="260" fill="#d8e8cb"/><path fill="#89b29a" d="M380 260Q420 50 680 0Q625 181 380 260M80 0Q304 22 342 260Q107 194 80 0"/><path fill="#376d60" d="M800 32Q596 48 492 260H800ZM0 0Q153 46 204 260H0Z"/><path fill="#184c43" d="M323 260Q251 105 0 87V260ZM800 108Q729 100 606 260H800Z"/><path fill="#fcf4c8" d="M302 0Q412 65 364 196Q286 123 302 0"/>',
+ '<rect width="800" height="260" fill="#eae1c8"/><circle cx="332" cy="78" r="41" fill="#fff7db"/><path fill="#a99fc4" d="M0 0H252Q136 53 136 167V260H0ZM800 0H654Q440 0 440 202V260H800Z"/><path fill="#655b8d" d="M564 260V170Q564 4 733 4V260ZM0 45Q118 66 118 210V260H0Z"/><path fill="#3e385f" d="M800 50Q661 56 661 192V260H800ZM225 260Q386 257 452 169Q525 95 640 99Q508 142 503 260Z"/>'
+ ]
+const reflected=new Set([
+ '요셉','마리아','모세','천사','누가','아이의 아버지','아굴',
+ '오리게네스','이레네우스','아테나고라스','폴리카르포스','나지안조스의 그레고리오스',
+ '키프리아누스','카이사레아의 바실리오스','칼 트루먼','G. K. 체스터턴','아브라함 카이퍼',
+ '웨스트민스터 신학자 회의','매튜 배럿','폴 윌리엄슨','토머스 슈라이너','돈 카슨','J. 그레셤 메이천'
+])
+function avatarHue(name){
+const fixed={
+ '니케아 공의회':64,'세례 요한':77,'요셉':17,'오리게네스':26,
+ '요한 크리소스토모스':203,'테르툴리아누스':314,
+ 'G. K. 체스터턴':76,'토머스 슈라이너':217,'J. 그레셤 메이천':268,
+ '조지 휫필드':275,'작센 선제후 등 독일 루터파 제후와 도시들':253,
+ '이사야':209,'사도 요한':319,'존 웨슬리':207,'카이사레아의 바실리오스':334,
+ 바울:0,예수님:158,다윗:302,하나님:36,솔로몬:229,아우구스티누스:0,'마르틴 루터':0}
+const hue=fixed[name]??Array.from(name).reduce((h,c)=>(h*31+c.charCodeAt(0))%360,0)
+return hue
 }
-function painted(plate,wide=false,era=0){
- const [tone,...shapes]=plate,[p,b,m,d,w]=tones[tone]
- const colors={p,b,m,d,w}
- const letter=shapes[0].length===1
- const figure=letter?'':shapes.map(shape=>{
-  const ink=colors[shape[0]],path=shape.slice(1)
-  if(path.startsWith('M'))return '<path fill-rule="evenodd" fill="'+ink+'" d="'+path+'"/>'
-  const [cx,cy,r]=path.split(' ')
-  return '<circle fill="'+ink+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'"/>'
- }).join('')
- const paper='<rect width="64" height="64" fill="'+p+'"/>'
- if(!wide)return '<svg viewBox="0 0 64 64" aria-hidden="true">'+paper+figure+'</svg>'
- const motif=letter?'<text x="32" y="48" text-anchor="middle" font-size="49" font-family="'+(shapes[0]==='א'?'LightsHebrew':shapes[0]==='α'?'LightsGreek':'Lights Serif')+'" fill="'+d+'">'+shapes[0]+'</text>':figure
- const landscape='<path fill="'+b+'" d="M-8 12Q35 4 83 37T237 15V73H-8Z"/><path fill="'+m+'" d="M-8 24C69 74 88 15 161 42Q198 55 235 34V73H-8Z"/><path fill="'+d+'" d="M-8 53Q38 25 99 52T235 41V73H-8Z"/>'
- const blocks='<path fill="'+b+'" d="M0 0H76L12 64H0ZM220 0H207L143 64H220Z"/><path fill="'+m+'" d="M0 0H34L0 34ZM0 64L64 0H86L22 64ZM220 0L156 64H220Z"/><path fill="'+d+'" d="M0 40L24 64H0ZM64 64L128 0H93L29 64ZM220 29L185 64H220Z"/>'
- const grove='<path fill="'+b+'" d="M-9 0Q47 0 63 66H-9ZM58 66Q70 0 117 0Q103 66 58 66M220 0Q175 12 169 66H220Z"/><path fill="'+m+'" d="M0 0Q26 5 41 66H0ZM48 66Q52 10 93 0Q90 48 48 66M220 10Q194 12 181 66H220Z"/><path fill="'+d+'" d="M0 13L26 65H0ZM220 25Q202 34 199 65H220Z"/>'
- const backdrop=letter?blocks:[landscape,grove,blocks,landscape,grove,blocks][era]
- return '<svg viewBox="0 0 220 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="'+p+'" d="M0 0H220V64H0Z"/>'+backdrop+'<defs><clipPath id="portraitDisc"><circle cx="32" cy="32" r="32"/></clipPath></defs><g transform="translate(118 -2) scale(1.06)" clip-path="url(#portraitDisc)">'+paper+motif+'</g></svg>'
+function portrait(t,i,k,wide){
+ const topic=k?.startsWith('c'),work=k?.startsWith('w')
+ const name=topic||work?k:source(i).author
+ const family=topic?[0,1,2,0,1,2][Number(k.slice(1))]:work?2:t%3
+ const hue=t>=3&&!work?[56,22,345][t-3]:avatarHue(name)
+ const size=wide?'0 0 800 260':'0 6 32 32'
+ let motif=wide?profileScenes[family]:profilePrints[family]
+ if(reflected.has(name))motif='<g transform="translate('+(wide?800:32)+' 0) scale(-1 1)">'+motif+'</g>'
+ return '<svg viewBox="'+size+'" preserveAspectRatio="none" aria-hidden="true" style="filter:hue-rotate('+hue+'deg)">'+motif+'</svg>'
 }
 function cover(t,i,k){
- const plate=plateFor(i,k)
- if(t>=3&&!k?.startsWith('w'))return '<span aria-hidden="true" class="cover letter '+(t===5?'en':t===4?'he':'el')+'">'+plate[1]+'</span>'
- return '<span class="cover" aria-hidden="true">'+painted(plate)+'</span>'
+ if(t===5&&!k?.startsWith('w'))return '<span aria-hidden="true" class="cover letter en">N</span>'
+ if(t>=3&&!k?.startsWith('w'))return '<span aria-hidden="true" class="cover letter '+(t===4?'he':'el')+'">'+(t===4?'א':'α')+'</span>'
+ return '<span class="cover" aria-hidden="true">'+portrait(t,i,k,false)+'</span>'
 }
-function artFor(t,i,k){return painted(plateFor(i,k),true,k?.startsWith('c')?Number(k.slice(1)):topicOf(i))}
+function artFor(t,i,k){return portrait(t,i,k,true)}
 function displayAuthor(name){
  if(name==='창세기 기록자')return '모세'
  if(name==='요한복음 기록자'||name==='요한일서 기록자')return '사도 요한'
@@ -2370,7 +2285,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.33'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.34'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
