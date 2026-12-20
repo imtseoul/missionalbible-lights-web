@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-o4q5dYq7X9F+r/pjnq5tKfvXC0WsW8IZdyHG/cUwwKM='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8FGwEzG2NNomcTYnZ1aqSco5B81taL6NuS22D8k/iBU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.9">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1113,9 +1113,9 @@ data.forEach((r,i)=>{
  }
 })
 function profileName(key){
- if(key==='창세기 기록자')return '모세(전승)'
- if(key==='클레멘스 2서 기록자')return '클레멘스(전승)'
- return key
+ if(key==='창세기 기록자')return '모세'
+ if(key==='클레멘스 2서 기록자')return '클레멘스'
+ return key.replace(/\s*\(전승\)$/,'')
 }
 function channelName(k){
  if(k[0]==='a')return profileName(k.slice(1))
@@ -1972,7 +1972,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.8'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.9'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
