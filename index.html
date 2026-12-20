@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-jrTcNU3iHfFvy3scWCzLrqz7ZNy3jfdxmD2Q3qwZoG8='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.35">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-5nup4r+5xoL+tK24dNJL0K8/mAfWmWreOxt/RafPXP4='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.36">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1259,6 +1259,7 @@ data.forEach((r,i)=>{
  }
 })
 function profileName(key){
+ if(key==='작센 선제후 등 독일 루터파 제후와 도시들')return '루터파 서명자들'
  if(key==='클레멘스 2서 기록자')return '클레멘스'
  return key.replace(/\s*\(전승\)$/,'')
 }
@@ -2103,8 +2104,8 @@ const profiles={
   "믿음과 선행, 세례와 교회 재산을 다룬 『제2스위스 신앙고백』"
  ],
  "작센 선제후 등 독일 루터파 제후와 도시들": [
-  "독일 · 루터파 신앙고백 서명자들",
-  "1530년 아우크스부르크 제국의회에서 황제 카를 5세에게 자신들의 신앙을 밝힌 제후들과 도시 대표들입니다. 필리프 멜란히톤이 초안을 작성했고, 제후들과 자유도시들은 이 문서에 서명해 자신들의 교회가 무엇을 가르치는지 밝혔습니다.",
+  "독일 · 1530년 아우크스부르크 제국의회",
+  "작센 선제후를 비롯한 독일의 루터파 제후들과 자유도시 대표들입니다. 필리프 멜란히톤이 초안을 쓴 신앙고백에 서명하고 황제 카를 5세에게 제출해 자신들의 교회가 무엇을 가르치는지 밝혔습니다.",
   "『아우크스부르크 신앙고백』의 복음과 믿음, 선행에 관한 조항"
  ],
  "헬라어 공부": [
@@ -2282,7 +2283,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.35'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.36'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
