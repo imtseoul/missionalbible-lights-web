@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-H6+05DJP7CKOEpmAKfYzAnTpi17h9B46YAiRBErURRg='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.18">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-oGASHNHwgirpKTyv8lfj1JD/xsHi52sMk+kQ2YY0Qxc='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.19">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2017,7 +2017,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.18'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.19'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2341,23 +2341,37 @@ function published(i){
  const {stamp,label,full}=timeDetails(i,Date.now())
  return '<time class="date" data-post="'+i+'" datetime="'+stamp+'" title="'+full+'" aria-label="'+full+'">'+label+'</time>'
 }
+let ageTimer
 function updatePostTimes(){
+ clearTimeout(ageTimer)
  if(document.hidden)return
  const now=Date.now()
- document.querySelectorAll('time.date').forEach(el=>{
-  const {stamp,label,full}=timeDetails(+el.dataset.post,now)
-  if(el.dateTime!==stamp)el.dateTime=stamp
-  if(el.textContent!==label)el.textContent=label
-  if(el.title!==full){el.title=full;el.setAttribute('aria-label',full)}
- })
+ let delay=60000
+ for(const list of [feed,timeline]){
+  const rows=[...list.querySelectorAll('time.date')].map(el=>{
+   const details=timeDetails(+el.dataset.post,now)
+   return {el,...details,at:Date.parse(details.stamp)}
+  })
+  const newest=rows.reduce((top,row)=>!top||row.at>top.at?row:top,null)
+  for(const row of rows){
+   const {el,stamp,full,at}=row
+   const elapsed=Math.max(0,now-at)
+   const unit=elapsed<3600000?60000:elapsed<864e5?3600000:864e5
+   delay=Math.min(delay,unit-elapsed%unit)
+   const label=row!==newest&&row.label==='방금'
+    ?new Date(at+32400000).toISOString().slice(11,16):row.label
+   if(el.dateTime!==stamp)el.dateTime=stamp
+   if(el.textContent!==label)el.textContent=label
+   if(el.title!==full){el.title=full;el.setAttribute('aria-label',full)}
+  }
+ }
+ ageTimer=setTimeout(updatePostTimes,delay+20)
 }
 window.addEventListener('storage',e=>{
  if(e.key===scheduleKey){schedule=parseSchedule(readStore(scheduleKey,null));updatePostTimes()}
 })
-function clockTick(){
- updatePostTimes()
- setTimeout(clockTick,60020-Date.now()%60000)
-}
+const ageObserver=new MutationObserver(updatePostTimes)
+for(const list of [feed,timeline])ageObserver.observe(list,{childList:true})
 document.addEventListener('visibilitychange',updatePostTimes)
 window.addEventListener('pageshow',updatePostTimes)
 function postHeader(i,inProfile=false){
@@ -3293,7 +3307,7 @@ $('#boot').remove()
 countVisit()
 render()
 openSharedPost()
-clockTick()
+updatePostTimes()
 if(new URLSearchParams(location.search).get('backup')==='1'&&!location.hash){
  openSettings()
  enterPane('files',journal.querySelector('[data-page="root"] [data-go="files"]'))
