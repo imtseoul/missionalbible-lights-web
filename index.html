@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-BmCOqyPGbd8pqJDHFK7EfEfDBdsxfsZfJMYJM1K89ps='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.23">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-UsB88Y4Vv95rPdYqNIfUbFlN5URntBVobyQk8VugKaI='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.24">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -172,7 +172,7 @@ nav,.bar,.line,.by{display:flex;align-items:center}
 .line{justify-content:space-between}
 nav{height:86px;gap:26px}
 #logo{margin-right:auto;flex:none}
-#logo svg{width:133px;height:auto;display:block}
+#logo svg{width:133px;height:auto;display:block;transform:scale(.93);transform-origin:left center}
 nav button{white-space:nowrap;font-weight:550}
 .source b{font-weight:700}
 
@@ -2040,7 +2040,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.23'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.24'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
