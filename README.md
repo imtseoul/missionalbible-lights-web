@@ -53,7 +53,7 @@ powered by 미셔널신학연구소
 
 아우구스티누스의 『고백록』은 The Latin Library의 [제1권](https://www.thelatinlibrary.com/augustine/conf1.shtml)과 [제10권](https://www.thelatinlibrary.com/augustine/conf10.shtml), 마르틴 루터의 [95개 논제](https://la.wikisource.org/wiki/Disputatio_pro_declaratione_virtutis_indulgentiarum)는 Wikisource 라틴어 본문에서 AI로 직접 번역했습니다.
 
-교부 문헌은 [미셔널 바이블 한국어 교부 문헌](https://patristics.missionalbible.org/rights.html)의 한국어 AI 번역에서 대목 단위로 발췌했습니다. 본문은 그대로 두고 피드와 이미지 카드에 맞게 배치했습니다. 원자료 기여자와 개별 판본의 이용 조건은 위 링크에서 확인할 수 있습니다. 해당 번역과 그 개작에는 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)을 적용합니다.
+연구소의 교부 문헌 번역은 [미셔널 바이블 한국어 교부 문헌](https://patristics.missionalbible.org/rights.html)의 한국어 AI 번역에서 대목 단위로 발췌했습니다. 본문은 그대로 두고 피드와 이미지 카드에 맞게 배치했습니다. 원자료 기여자와 개별 판본의 이용 조건은 위 링크에서 확인할 수 있습니다. 해당 번역과 그 개작에는 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)을 적용합니다.
 
 장 칼뱅의 『기독교 강요』는 [존 앨런 영어 번역본 제1권](https://www.gutenberg.org/ebooks/45001)에서, 『요한복음 주석』은 [바이블허브 영어 본문](https://biblehub.com/commentaries/calvin/john/1.htm)에서 AI로 번역했습니다. 『기독교 강요』의 숫자는 권·장·절이며 『요한복음 주석』에는 주석 대상 본문 범위를 표시합니다. 대괄호 안은 문맥에 따라 보충한 말입니다.
 
@@ -62,3 +62,9 @@ powered by 미셔널신학연구소
 히브리어 본문은 WLC에서 낭송 부호를 생략했습니다. 영어 성경은 [*NET Bible*®](https://netbible.org/)에서 인용합니다. 공유할 때는 (NET) 표기를 유지하세요. [인용 조건](https://netbible.com/copyright/)
 
 Scripture quoted by permission. Quotations designated (NET) are from the *NET Bible*® copyright ©1996, 2019 by Biblical Studies Press, L.L.C. [netbible.com](https://netbible.com/) All rights reserved.
+
+## 현대 신학과 교회사 자료
+
+[The Gospel Coalition의 신학 에세이](https://www.thegospelcoalition.org/essays/) 가운데 개별 글에 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ko)이 표시된 영어 본문을 발췌해 AI로 한국어로 옮겼습니다. 글마다 저자와 제목을 표시하며 TGC 링크로 원문을 확인할 수 있습니다. 한국어 번역 발췌문에도 같은 조건을 적용합니다. 이미지를 나눌 때는 저자, 출처, 번역 표시와 라이선스를 유지해 주세요.
+
+오리게네스, 키프리아누스, 요한 크리소스토모스, 멜란히톤, 녹스, 휫필드의 글은 [CCEL](https://ccel.org/)에 수록된 영어 본문에서 옮겼습니다. 츠빙글리의 글은 [독일어 논제](https://www.glaubensstimme.de/doku.php?id=autoren%3Az%3Azwingli%3Azwinglis_67_schlussreden_artikel_fuer_das_1._religionsgespraech_zu_zuerich_29._jan._1523)에서 옮겼습니다. 에드워즈, 웨슬리, 스펄전, 무디, 메이천, 체스터턴의 글은 [Project Gutenberg](https://www.gutenberg.org/)의 영어 본문에서, 카이퍼와 바빙크의 글은 네덜란드어 본문에서 옮겼습니다.
