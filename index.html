@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EdmQfI9lRcy/+He6+GV4prr6IDPG4CvHTVc6xJhqyr4='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.21">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-n/8C+QvUUwIFOMmtdMTczyblouIBzcrrCtcPlagxcOw='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.22">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -220,7 +220,7 @@ dialog::backdrop{background:#151c2a55}
 body:has(dialog[open]){overflow:hidden}
 #close{width:44px}
 h2{font-size:20px;margin:0}
-#preview{display:block;width:min(100%,50dvh);aspect-ratio:4/5;margin:12px auto 20px;border-radius:10px}
+#preview,#cardPaint{display:block;width:min(100%,50dvh);aspect-ratio:4/5;margin:12px auto 20px;border-radius:10px}
 .cardBtns{display:flex;gap:10px}
 .cardBtns>*{background:#eff3fa;color:var(--accent);border-radius:12px;flex:1;font-weight:600;min-height:48px}
 #sendCard{background:var(--accent);color:white}
@@ -2035,7 +2035,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.21'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.22'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -3124,7 +3124,16 @@ function drawCard(i){
  }
  const titleHeight=heading?titleSize*1.85:0
  const height=()=>lines.reduce((n,l)=>n+size*(l?1.54:gap),titleHeight)
- while(height()>833&&size>22)lines=wrap(size-=1)
+ if(height()>833){
+  let lo=22,hi=size-1
+  while(lo<hi){
+   size=Math.ceil((lo+hi)/2)
+   lines=wrap(size)
+   if(height()<=833)lo=size
+   else hi=size-1
+  }
+  if(size!==lo)lines=wrap(size=lo)
+ }
  y=85+(850-height())*.54
  ctx.textBaseline='top';ctx.fillStyle=ink
  if(heading){
@@ -3187,12 +3196,30 @@ function pngCredits(blob,i,credit){
  return new Blob([blob.slice(0,-12),chunk,blob.slice(-12)],{type:'image/png'})
 }
 
+const cardCache=new Map()
 function clearCard(){
  generation++;cardFile=null
- if(cardUrl)URL.revokeObjectURL(cardUrl)
+ preview.onload=null
+ modal.querySelector('#cardPaint')?.remove()
+ preview.hidden=false
  cardUrl=null;download.removeAttribute('href');preview.removeAttribute('src')
 }
-modal.addEventListener('close',clearCard)
+modal.addEventListener('close',()=>{if(!modal.open)clearCard()})
+function useCard(entry,seq){
+ if(seq!==generation||!modal.open)return
+ cardUrl=entry.url
+ cardFile=entry.file
+ preview.alt=entry.alt
+ preview.onload=()=>{
+  if(seq!==generation||preview.src!==entry.url)return
+  preview.hidden=false
+  modal.querySelector('#cardPaint')?.remove()
+ }
+ preview.src=cardUrl
+ download.download=cardFile.name
+ download.href=cardUrl;download.hidden=false
+ send.disabled=false
+}
 async function loadCardFonts(i){
  const t=data[i]?.[0]
  if(t===3||t===4||i===undefined){
@@ -3218,6 +3245,12 @@ async function openCard(i){
  send.disabled=true;download.hidden=true
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
+ const cached=cardCache.get(i)
+ if(cached&&cached.text===data[i][2]&&cached.credit===shareCredit(i)){
+  cardCache.delete(i);cardCache.set(i,cached)
+  useCard(cached,seq)
+  return
+ }
  try{await loadCardFonts(i)}catch{
   if(seq!==generation)return
   statusText.textContent='글꼴을 불러오지 못했습니다. '
@@ -3229,17 +3262,27 @@ async function openCard(i){
  }
  if(seq!==generation||!modal.open)return
  const {canvas,credit,q}=drawCard(i)
- preview.alt=q+' '+credit
+ const alt=q+' '+credit
+ const text=data[i][2]
+ // Show the finished pixels while the browser encodes the full PNG.
+ canvas.id='cardPaint'
+ canvas.setAttribute('role','img')
+ canvas.setAttribute('aria-label',alt)
+ preview.hidden=true
+ preview.before(canvas)
  canvas.toBlob(blob=>{
-  if(seq!==generation)return
+  if(seq!==generation||!modal.open)return
   if(!blob){statusText.textContent='이미지를 만들 수 없습니다. 다시 열어 주세요.';return}
-  blob=pngCredits(blob,i,credit)
-  cardUrl=URL.createObjectURL(blob)
-  preview.src=cardUrl
-  download.download='lights '+credit.replaceAll(':','장 ')+'.png'
-  download.href=cardUrl;download.hidden=false
-  cardFile=new File([blob],download.download,{type:'image/png'})
-  send.disabled=false
+  const file=new File([pngCredits(blob,i,credit)],'lights '+credit.replaceAll(':','장 ')+'.png',{type:'image/png'})
+  const entry={text,credit,alt,file,url:URL.createObjectURL(file)}
+  if(cached)URL.revokeObjectURL(cached.url)
+  cardCache.set(i,entry)
+  if(cardCache.size>6){
+   const oldest=cardCache.keys().next().value
+   URL.revokeObjectURL(cardCache.get(oldest).url)
+   cardCache.delete(oldest)
+  }
+  useCard(entry,seq)
  },'image/png')
 }
 function postURL(i){
