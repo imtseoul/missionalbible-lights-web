@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-tFolE5y+w/VUIh2uQw50YcEao3vE3KW5Gszhl3EU0TM='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-HnHMfcXNC83Njn38emGwVdY/YVecDGvKmEls/CiVHvE='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.15">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -819,7 +819,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <p>기록은 사이트 주소와 브라우저별로 저장됩니다. 기기나 주소가 바뀌면 이전 브라우저에서 백업한 파일을 새 주소의 ‘설정 → 백업 및 복원’에서 가져오세요.</p>
   <button class="prefRow" data-go="files" data-symbol="files">백업 및 복원</button>
   <h3>본문과 출처</h3>
-  <p>한국어 성경은 히브리어와 헬라어 본문을 AI로 번역한 글입니다. 프로필의 이름은 본문 화자나 전통적인 저자 표기를 따릅니다. 글 옆의 시간은 내 피드에 글이 배정된 뒤 얼마나 지났는지 나타냅니다. 처음에는 최근 하루 안에서 글마다 배정 시각을 정합니다. 이후에는 앱을 닫아 두어도 개인별 일정에 따라 글이 쌓입니다. 아직 내 피드에 배정되지 않은 글은 lights 공개 시각을 기준으로 표시합니다.</p>
+  <p>한국어 성경은 히브리어와 헬라어 본문을 AI로 번역한 글입니다. 프로필의 이름은 본문 화자나 전통적인 저자 표기를 따릅니다. 추천을 바탕으로 내 피드에 글을 배정합니다. 홈과 팔로잉에는 가장 최근에 배정된 글부터 표시합니다. 글 옆의 시간은 배정된 뒤 얼마나 지났는지 나타냅니다. 처음에는 최근 하루 안에서 글마다 배정 시각을 정합니다. 이후에는 앱을 닫아 두어도 개인별 일정에 따라 글이 쌓입니다. 아직 내 피드에 배정되지 않은 글은 lights 공개 시각을 기준으로 표시합니다.</p>
   <p>글을 인용할 때는 장절이나 문헌의 출처를 밝히고 아래의 자료별 이용 조건을 확인하세요.</p>
   <button class="prefRow" data-go="rights" data-symbol="copyright">자료별 이용 조건</button>
  </div>
@@ -952,7 +952,7 @@ const data=catalog.map.map(code=>{
  return [t,'',null,'',work,'',author]
 })
 const todayPost=catalog.today
-const times=[],tags=[]
+const times=data.map((_,i)=>Number.isFinite(catalog.released?.[i])?new Date(catalog.released[i]).toISOString():undefined),tags=[]
 const savedRows=new Map()
 function paragraphText(work,text){
  if(!work.endsWith('교리문답』'))return text
@@ -1229,6 +1229,7 @@ function toggleFollow(k,button){
  }
  button.classList.add('floating');setTimeout(()=>button.classList.remove('floating'),380)
  if(yes&&index.has(k)){
+  ensureFollowing(k)
   pendingPick=k
   if(!following)$('#following').classList.add('changed')
  }else if(pendingPick===k)pendingPick=null
@@ -1263,7 +1264,7 @@ function applyFollow(){
   if(pendingPick){scope='';homePick=pendingPick}
   render()
  }else if(!lib){
-  if(pendingPick){insertNext(pendingPick);pendingPick=null}
+  if(pendingPick){const k=pendingPick;pendingPick=null;insertNext(k)}
   else{
    queue=queue.filter(match)
    if(feed.children.length){
@@ -1274,14 +1275,16 @@ function applyFollow(){
  }
 }
 function insertNext(k){
- const anchor=[...feed.children].find(el=>el.getBoundingClientRect().bottom>=innerHeight)||feed.lastElementChild
- if(!anchor)return
- const existing=new Set([...feed.children].map(el=>+el.dataset.id))
- const pick=shuffled(channelPosts(k)).find(i=>!existing.has(i)&&!recent.slice(-12).includes(i))
- if(pick===undefined)return
- assignFeed([pick])
- anchor.insertAdjacentHTML('afterend',card(pick));anchor.nextElementSibling.classList.add('fresh')
- queue.push(pick);recent.push(pick);observeCards()
+ ensureFollowing(k)
+ if(!lib&&!following&&feed.children.length)syncFeedOrder()
+}
+function ensureFollowing(k){
+ syncSchedule()
+ const now=Date.now()
+ const ids=channelPosts(k).filter(subscribed)
+ if(ids.some(i=>schedule.slots[i]&&assignedAt(i)<=now))return
+ const pick=ids.sort((a,b)=>(schedule.slots[a]||Infinity)-(schedule.slots[b]||Infinity))[0]
+ if(pick!==undefined)assignNow(pick)
 }
 manager.addEventListener('close',()=>{applyFollow();$('#followingHint').textContent=''})
 
@@ -1308,7 +1311,7 @@ function localSeeds(){
  const read=prefs.track?Object.entries(historyLog).filter(([id,h])=>h?.at>prefs.since&&h.value>=.8&&data[id]).sort((a,b)=>b[1].at-a[1].at).map(([id])=>Number(id)):[]
  return [...new Set([...liked.slice(0,6),...read.slice(0,4)])]
 }
-function arrange(res,request){
+function arrange(res,request,delivered,recent,turn){
  const seeds=localSeeds()
  const neighbors=[...new Set(seeds.flatMap(i=>savedRows.get(i)?.[8]||[]))].filter(i=>Number.isInteger(i)&&data[i]&&!seeds.includes(i))
  const names=res.speakers
@@ -1327,12 +1330,8 @@ function arrange(res,request){
  }
  if(data[todayPost])start.add(source(todayPost).author)
  const allowed=i=>data[i]&&(subscribed(i)||(!isStudy(i)&&start.has(source(i).author)))
- const all=data.map((_,i)=>i).filter(allowed)
- const delivered=new Set(queue)
- const reset=all.length>0&&all.every(i=>delivered.has(i))
- if(reset)delivered.clear()
- const available=i=>allowed(i)&&!delivered.has(i)
- const pool=shuffled(all.filter(available))
+ const available=i=>!delivered.has(i)&&allowed(i)
+ const pool=shuffled(data.map((_,i)=>i).filter(available))
  const baseline=res.items.map(r=>r[0]).filter(available)
  const follow=pool.filter(subscribed)
  const related=neighbors.filter(available)
@@ -1342,8 +1341,6 @@ function arrange(res,request){
   batch.push(i);delivered.add(i)
  }
  if(request.first)add(todayPost)
- const due=duePosts(Date.now()).filter(available)
- for(const i of due.slice(0,2))add(i)
  const storyTime=(request.newVisit&&seeds.length)||Math.floor(turn/6)%4===1
  if(storyTime){
   const sourceIds=seeds.length?seeds:recent.slice(-6).reverse()
@@ -1359,54 +1356,60 @@ function arrange(res,request){
  for(const name of introduced){
   if(batch.length<6&&!batch.some(i=>source(i).author===name))add([...related,...baseline,...pool].find(i=>available(i)&&source(i).author===name))
  }
- for(const i of due){
-  if(batch.length>=4)break
-  add(i)
- }
  for(let slot=batch.length;slot<6;slot++){
   const order=
    related.length&&(slot===2||slot===4)?related:
    res.slots[slot]===0&&follow.length?follow:
    res.slots[slot]===1?baseline.filter(i=>!subscribed(i)):baseline
-  const choices=[...order,...baseline,...pool].filter(available)
+  const choices=[...order,...baseline,...pool].filter(i=>!delivered.has(i))
   const last=batch.at(-1)??recent.at(-1)
   const different=i=>last===undefined||source(i).author!==source(last).author
   const candidate=order.find(i=>available(i)&&different(i)&&!recent.slice(-8).includes(i))
   add(candidate??choices.find(i=>different(i)&&!recent.slice(-8).includes(i))??choices[0])
  }
- return {batch,reset,speakers:[...start]}
+ return {batch,speakers:[...start]}
 }
-async function nextBatch(){
+async function prepareAssignments(token){
+ const request=options()
+ let res
  try{
-  const request=options()
-  const res=await call('feed',request)
+  res=await call('feed',request)
   if(res.day!==catalog.day){
-   if(!turn&&!keyNow&&navigator.onLine&&catalog.day<res.day){
-    try{
-     if(sessionStorage.getItem('lights-reload-day')!==String(res.day)){
-      sessionStorage.setItem('lights-reload-day',String(res.day))
-      location.reload()
-     }
-    }catch{}
+   if(navigator.onLine&&catalog.day<res.day&&sessionStorage.getItem('lights-reload-day')!==String(res.day)){
+    sessionStorage.setItem('lights-reload-day',String(res.day))
+    location.reload()
    }
    throw Error('new day')
   }
   storeRows(res.items,false)
-  const selected=arrange(res,request)
-  try{await fetchItems(selected.batch)}catch(err){
-   const usable=[...new Set([...selected.batch,...res.items.map(r=>r[0])])].filter(i=>ready(i)&&!queue.includes(i)&&(selected.speakers.includes(source(i).author)||subscribed(i)))
-   if(!usable.length)throw err
-   selected.batch=usable.slice(0,6)
-  }
-  storeRows(selected.batch.map(i=>savedRows.get(i)).filter(Boolean))
-  return selected
  }catch{
-  const usable=[...savedRows.keys()].filter(match)
-  let batch=shuffled(usable.filter(i=>!queue.includes(i))).slice(0,6)
-  if(!batch.length)throw new Error('offline')
-  if(!turn&&usable.includes(todayPost))batch=[todayPost,...batch.filter(i=>i!==todayPost)].slice(0,6)
-  return {batch,offline:true}
+  if(token!==requestIndex)return
+  syncSchedule()
+  if(!Object.keys(schedule.slots).length){
+   const cached=[...savedRows.keys()].filter(match).reverse()
+   if(cached.length)planFeed(cached,Date.now())
+  }
+  return
  }
+ if(token!==requestIndex||following||lib||keyNow)return
+ syncSchedule()
+ const now=Date.now()
+ const delivered=new Set(orderedFeed(now,false))
+ const ranked=[]
+ const history=[...delivered].slice(0,8).reverse()
+ // Recommendations choose assignments. Pagination never calls the recommender.
+ for(let offset=0;offset<data.length;offset+=6){
+  const round=offset?{...request,first:false,newVisit:false}:request
+  const {batch,speakers}=arrange(res,round,delivered,history,offset)
+  for(const author of speakers)known.add(author)
+  if(!batch.length)break
+  ranked.push(...batch)
+  history.push(...batch)
+ }
+ try{localStorage.setItem(personal('lights-speakers'),JSON.stringify([...known]))}catch{}
+ if(manager.open)listChannels()
+ planFeed(ranked,now)
+ refreshed=false
 }
 function showRetry(){
  more.hidden=false;more.classList.add('retry')
@@ -2013,7 +2016,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.14'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.15'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2145,7 +2148,7 @@ $('#eraseData').onclick=()=>{
  try{
   if(actionToConfirm==='reset'){
    prefs.since=Date.now()
-   if(savePrefs())warn('추천을 초기화했습니다. 다음에 불러오는 글부터 적용됩니다.')
+   if(savePrefs())warn('추천을 초기화했습니다. 새로 배정하는 글부터 적용됩니다.')
   }else if(actionToConfirm==='history'){
    localStorage.removeItem(storageKey)
    historyLog={};dayFirst={};active.clear()
@@ -2269,41 +2272,51 @@ function syncSchedule(){
  const saved=readStore(scheduleKey,null)
  if(saved)schedule=parseSchedule(saved)
 }
-function duePosts(now){
- syncSchedule()
- return schedule.pending.filter(i=>schedule.slots[i]<=now).sort((a,b)=>schedule.slots[b]-schedule.slots[a])
+function saveSchedule(){
+ try{localStorage.setItem(scheduleKey,JSON.stringify(schedule))}catch{if(!storageWarned){storageWarned=true;say('개인 피드 일정을 저장할 공간이 부족합니다.')}}
 }
-function assignFeed(ids,now=Date.now()){
- syncSchedule()
+function assignedAt(i){
+ return Math.max(schedule.slots[i]||0,Date.parse(times[i])||0)
+}
+function orderedFeed(now,filtered=true){
+ return Object.keys(schedule.slots).map(Number)
+  .filter(i=>assignedAt(i)<=now&&(!filtered||match(i)))
+  .sort((a,b)=>assignedAt(b)-assignedAt(a)||b-a)
+}
+function planFeed(ranked,now){
  const {slots}=schedule
  const initial=!Object.keys(slots).length
- let start=now-Math.floor(Math.random()*25)*60000
- const pending=new Set(schedule.pending)
- for(const i of ids){
-  if(!slots[i]||slots[i]>now)slots[i]=initial?start:now
-  if(times[i])slots[i]=Math.max(slots[i],Date.parse(times[i]))
-  pending.delete(i)
-  start-=(30+Math.floor(Math.random()*65))*60000
- }
- // Plan from the current catalog only. A later release cannot enter an earlier slot.
- const pool=shuffled(data.map((_,i)=>i).filter(i=>!slots[i]&&discovered(i)&&(!isStudy(i)||subscribed(i))))
+ // Keep elapsed assignments immutable, including those never opened.
+ const future=Object.keys(slots).map(Number).filter(i=>slots[i]>now)
+ const dates=future.map(i=>slots[i]).sort((a,b)=>a-b)
+ for(const i of future)delete slots[i]
  if(initial){
-  for(const i of pool.splice(0,24)){
-   slots[i]=start
-   pending.add(i)
-   start-=(12+Math.floor(Math.random()*24))*60000
+  let start=now-Math.floor(Math.random()*25)*60000
+  for(const [n,i] of ranked.splice(0,30).entries()){
+   slots[i]=Math.max(start,Date.parse(times[i])||0)
+   start-=(n<6?30+Math.floor(Math.random()*65):12+Math.floor(Math.random()*24))*60000
   }
+ }else if(ranked.includes(todayPost)&&!future.includes(todayPost)){
+  slots[todayPost]=now
  }
  let next=now
- for(const i of pending)next=Math.max(next,slots[i])
- for(const i of pool){
-  next+=(35+Math.floor(Math.random()*56))*60000
+ schedule.pending=[]
+ for(const i of ranked){
+  if(slots[i])continue
+  next=dates[schedule.pending.length]??next+(35+Math.floor(Math.random()*56))*60000
   if(next>now+365*864e5)break
   slots[i]=next
-  pending.add(i)
+  schedule.pending.push(i)
  }
- schedule.pending=[...pending]
- try{localStorage.setItem(scheduleKey,JSON.stringify(schedule))}catch{if(!storageWarned){storageWarned=true;say('개인 피드 일정을 저장할 공간이 부족합니다.')}}
+ saveSchedule()
+}
+function assignNow(i){
+ syncSchedule()
+ const now=Date.now()
+ if(schedule.slots[i]&&schedule.slots[i]<=now)return
+ schedule.slots[i]=now
+ schedule.pending=schedule.pending.filter(id=>id!==i)
+ saveSchedule()
 }
 function postAge(ms,now=Date.now()){
  const minutes=Math.max(0,Math.floor((now-ms)/60000))
@@ -2318,7 +2331,7 @@ function timeDetails(i,now){
  const released=Date.parse(times[i])
  const at=schedule.slots[i]
  const assigned=at&&at<=now
- const ms=assigned?Math.max(released,at):released
+ const ms=assigned?assignedAt(i):released
  const format=t=>new Date(t+32400000).toISOString().slice(0,16).replace('T',' ')+' KST'
  const full=(assigned?'내 피드 배정 '+format(ms)+' · ':'')+'lights 공개 '+format(released)
  return {stamp:new Date(ms).toISOString(),label:postAge(ms,now),full}
@@ -2526,40 +2539,46 @@ $('#sendLink').onclick=async()=>{
  catch{$('#copyLink input').value=url;$('#copyLink').showModal();$('#copyLink input').select()}
 }
 $('#copyLink button').onclick=()=>$('#copyLink').close()
-let rest=[],homeState=null
+let rest=null,homeState=null
 async function append(animate=false){
  if(lib||keyNow||homeBusy)return
- const token=++requestIndex,mode=following
- let batchIds,offline=false
- if(mode)batchIds=rest.splice(0,6)
- else{
-  homeBusy=true
-  more.setAttribute('aria-busy','true')
-  try{
-   const result=await nextBatch()
-   if(token!==requestIndex||following||lib||keyNow)return
-   if(result.speakers){
-    for(const author of result.speakers)known.add(author)
-    try{localStorage.setItem(personal('lights-speakers'),JSON.stringify([...known]))}catch{}
-    if(manager.open)listChannels()
-   }
-   if(result.speakers)refreshed=false
-   if(result.reset)queue=[]
-   clearRetry()
-   offline=result.offline
-   batchIds=result.batch.filter(i=>!queue.includes(i)&&match(i))
-   for(const i of batchIds){queue.push(i);recent.push(i)}
-   recent=recent.slice(-data.length);turn+=batchIds.length
-  }catch{
-   if(token===requestIndex)showRetry()
-   return
-  }finally{
-   if(token===requestIndex){homeBusy=false;more.removeAttribute('aria-busy')}
+ const token=++requestIndex
+ const mode=following
+ homeBusy=true
+ more.setAttribute('aria-busy','true')
+ let batchIds
+ try{
+  if(rest===null){
+   if(!mode)await prepareAssignments(token)
+   if(token!==requestIndex||lib||keyNow)return
+   syncSchedule()
+   rest=orderedFeed(Date.now())
   }
+  rest=rest.filter(i=>match(i)&&!queue.includes(i))
+  batchIds=rest.slice(0,6)
+  if(!batchIds.length){
+   if(!mode&&!queue.length){rest=null;showRetry()}
+   else more.hidden=true
+   return
+  }
+  if(!mode){
+   try{await fetchItems(batchIds)}catch{
+    if(token!==requestIndex)return
+    batchIds=rest.filter(ready).slice(0,6)
+    if(!batchIds.length){showRetry();return}
+    rest=rest.filter(ready)
+   }
+  }
+  if(token!==requestIndex||lib||keyNow)return
+  batchIds=batchIds.filter(i=>!queue.includes(i)&&match(i))
+  clearRetry()
+  queue.push(...batchIds);recent.push(...batchIds);turn+=batchIds.length
+  rest=rest.filter(i=>!queue.includes(i))
+  more.hidden=!rest.length
+ }finally{
+  if(token===requestIndex){homeBusy=false;more.removeAttribute('aria-busy')}
  }
- more.hidden=mode&&!rest.length
- if(!batchIds.length){if(!mode)showRetry();return}
- assignFeed(batchIds)
+ if(!batchIds.length)return
  feed.insertAdjacentHTML('beforeend',batchIds.map(card).join(''))
  if(animate){
   const batch=Array.from(feed.children).slice(-batchIds.length)
@@ -2570,12 +2589,6 @@ async function append(animate=false){
   setTimeout(()=>signal.remove(),680)
  }
  observeCards()
- if(!following&&feed.children.length>42&&window.scrollY>4000){
-  const anchor=feed.children[6],y=anchor.getBoundingClientRect().top
-  for(let i=0;i<6;i++)untrack(feed.firstChild)
-  window.scrollBy(0,anchor.getBoundingClientRect().top-y);prevY=scrollY
- }
- if(offline)say(backoff>Date.now()?'접속이 많아 저장된 글을 표시합니다':'저장된 글을 표시합니다')
  if(!more.hidden&&more.getBoundingClientRect().top<innerHeight+32)requestMore()
 }
 function paintNav(){
@@ -2600,11 +2613,8 @@ function render(skip){
  more.hidden=lib
  if(lib)feed.innerHTML=likes.map(card).join('')
  else{
+  rest=null
   if(following){
-   rest=shuffled(data.map((_,i)=>i).filter(match))
-   const j=pendingPick?rest.findIndex(i=>keys(i).includes(pendingPick)):rest.findIndex(i=>i!==skip)
-   if(!pendingPick&&rest.includes(todayPost))rest.unshift(rest.splice(rest.indexOf(todayPost),1)[0])
-   else if(j>0)rest.unshift(rest.splice(j,1)[0])
    pendingPick=null
    $('#following').classList.remove('changed')
   }
@@ -2620,16 +2630,16 @@ function switchTo(view){
   cancelTap();window.scrollTo(0,0);resetHeader();return
  }
  if(home){
-  homeState={currentDay,turn,modes,queue,recent,y:scrollY,nodes:[...feed.children]}
+  homeState={currentDay,turn,modes,queue,recent,rest,y:scrollY,nodes:[...feed.children]}
  }
  following=view==='following';lib=view==='likes'
  if(following)scope=''
  if(view==='home'&&homeState&&homeState.currentDay===dayNumber()){
   requestIndex++;homeBusy=false;clearRetry();cancelTap();cancelAnimationFrame(frame);frame=0;more.removeAttribute('aria-busy')
   disconnectCards();paintNav()
-  ;({currentDay,turn,modes,queue,recent}=homeState)
+  ;({currentDay,turn,modes,queue,recent,rest}=homeState)
   feed.replaceChildren(...homeState.nodes);updatePostTimes()
-  more.hidden=false;$('#empty').hidden=true
+  more.hidden=rest?.length===0;$('#empty').hidden=true
   for(const el of feed.children){
    const id=+el.dataset.id
    if(el.classList.contains('pendingPost'))continue
@@ -2638,7 +2648,7 @@ function switchTo(view){
   }
   queue=queue.filter(match)
   for(const el of [...feed.children])if(!el.dataset.shared&&!match(+el.dataset.id))el.remove()
-  if(feed.children.length<4)append()
+  if(feed.children.length<4&&rest?.length!==0)append()
   observeCards();fitAll(feed);window.scrollTo(0,homeState.y);resetHeader()
   homeState=null
   if(homePick&&follows.has(homePick))insertNext(homePick)
@@ -2652,12 +2662,12 @@ function surprise(){
  if(lib)return
  const avoid=new Set([...recent.slice(-20),...[...feed.children].map(el=>+el.dataset.id)])
  const ids=data.map((_,i)=>i).filter(i=>match(i)&&!avoid.has(i))
- const id=shuffled(ids)[0]
- if(id===undefined)return
+ const id=shuffled(ids.filter(i=>!schedule.slots[i]||schedule.slots[i]>Date.now()))[0]
+ if(id===undefined){say('새로 배정할 글이 없습니다.');return}
+ assignNow(id)
  cancelTap();window.scrollTo(0,0);resetHeader()
  feed.insertAdjacentHTML('afterbegin',card(id))
  feed.firstElementChild.classList.add('picked')
- while(feed.children.length>42)untrack(feed.lastElementChild)
  queue.push(id);recent.push(id);observeCards()
  recent=recent.slice(-data.length)
  say('랜덤 한 편 · '+profileName(source(id).author))
@@ -2694,12 +2704,44 @@ function onScroll(){
 }
 addEventListener('scroll',onScroll,{passive:true})
 header.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))resetHeader()})
-function refreshFeed(){
- if(lib||!feed.firstElementChild)return
- if(!following)advance()
- const old=+feed.firstElementChild.dataset.id
- render(old)
- feed.firstElementChild?.classList.add('fresh')
+function syncFeedOrder(){
+ syncSchedule()
+ const ordered=orderedFeed(Date.now())
+ const existing=new Map([...feed.children].map(el=>[+el.dataset.id,el]))
+ let end=Math.min(6,ordered.length)
+ for(let n=0;n<ordered.length;n++)if(existing.has(ordered[n]))end=Math.max(end,n+1)
+ queue=ordered.slice(0,end)
+ rest=ordered.slice(end)
+ const keep=new Set(queue)
+ for(const [id,el] of existing)if(!keep.has(id))untrack(el)
+ let cursor=feed.firstElementChild
+ for(const id of queue){
+  let el=existing.get(id)
+  if(!el){
+   const temp=document.createElement('template')
+   temp.innerHTML=card(id)
+   el=temp.content.firstElementChild
+   el.classList.add('fresh')
+  }
+  if(el!==cursor)feed.insertBefore(el,cursor)
+  cursor=el.nextElementSibling
+ }
+ more.hidden=!rest.length
+ $('#empty').hidden=!!queue.length
+ clearRetry();observeCards();updatePostTimes()
+}
+async function refreshFeed(){
+ if(lib||!feed.firstElementChild||homeBusy)return
+ const token=++requestIndex
+ if(!following){
+  advance()
+  homeBusy=true
+  turn=0
+  try{await prepareAssignments(token)}
+  finally{if(token===requestIndex)homeBusy=false}
+  if(token!==requestIndex||lib||following||keyNow)return
+ }
+ syncFeedOrder()
  say('피드를 새로고침했습니다')
 }
 function releasePull(refresh=false){
@@ -2902,7 +2944,7 @@ function requestMore(){
  more.setAttribute('aria-busy','true')
  frame=requestAnimationFrame(()=>{
   frame=0;more.removeAttribute('aria-busy')
-  if(!lib&&!keyNow)append(true)
+  if(!lib&&!keyNow&&!more.hidden)append(true)
  })
 }
 let cardFile,cardUrl,generation=0
