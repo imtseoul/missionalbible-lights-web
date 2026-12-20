@@ -27,7 +27,7 @@ powered by 미셔널신학연구소
 
 홈에서 화면을 아래로 당겨 새로고침하면 새 글이 위에 나타납니다. 아래로 스크롤하면 이전 글을 이어서 읽을 수 있습니다. 글에 표시한 시각은 내 피드에 배정된 시각입니다. 아직 배정되지 않은 글에는 lights 공개 시각을 표시합니다.
 
-랜덤 추천을 켜면 팔로우하지 않은 헬라어 공부, 히브리어 공부, 영어 성경도 홈에 가끔 나타납니다. 팔로우 관리의 성경 읽기에서 원하는 계정을 팔로우하면 팔로잉에서도 볼 수 있습니다. 팔로우를 취소한 언어는 다시 팔로우할 때까지 추천에서 제외합니다. 헬라어와 히브리어는 짧은 원문 아래에 한국어 번역을 표시합니다. 영어 성경은 [*World English Bible* (WEB)](https://ebible.org/engwebp/copyright.htm)의 영어 본문입니다.
+랜덤 추천을 켜면 팔로우하지 않은 헬라어 공부, 히브리어 공부, 영어 성경도 홈에 가끔 나타납니다. 팔로우 관리의 성경 읽기에서 원하는 계정을 팔로우하면 팔로잉에서도 볼 수 있습니다. 팔로우를 취소한 언어는 다시 팔로우할 때까지 추천에서 제외합니다. 헬라어와 히브리어는 짧은 원문 아래에 한국어 번역을 표시합니다. 영어 성경은 [*NET Bible*®](https://netbible.org/)에서 인용합니다.
 
 원어 글꼴은 Noto Serif와 Noto Serif Hebrew입니다. 두 서체 모두 SIL Open Font License 1.1로 제공됩니다.
 
@@ -59,4 +59,6 @@ powered by 미셔널신학연구소
 
 신앙고백과 교리문답은 [미셔널 바이블 종교개혁 시대 신앙고백 문헌](https://confessions.missionalbible.org/rights/index.html)의 공개판 public-0.10에 수록된 한국어 AI 번역에서 발췌했습니다.
 
-히브리어 본문은 WLC에서 낭송 부호를 생략했습니다. 영어 성경은 eBible.org에서 공개한 [*World English Bible*](https://ebible.org/engwebp/)의 2020년 안정판입니다. 이 번역은 퍼블릭 도메인입니다.
+히브리어 본문은 WLC에서 낭송 부호를 생략했습니다. 영어 성경은 [*NET Bible*®](https://netbible.org/)에서 인용합니다. 공유할 때는 (NET) 표기를 유지하세요. [인용 조건](https://netbible.com/copyright/)
+
+Scripture quoted by permission. Quotations designated (NET) are from the *NET Bible*® copyright ©1996, 2019 by Biblical Studies Press, L.L.C. [netbible.com](https://netbible.com/) All rights reserved.
