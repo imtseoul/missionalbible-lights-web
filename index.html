@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-hy/xSvDQ6JQG/eUTx/Ijd5S9hyeh3wW8guuG3IgElbo='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.27">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-BMaDHEJBLgvceGliXUt4ZjWRpKHro/KFf2rrDx2qzMo='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.28">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1072,7 +1072,7 @@ function preferences(raw){
  const readRecommend=track&&(v.consent===1?v.personalize===true:v.readRecommend===true)
  const result={size:'normal',space:'normal',theme:'system',mix:'balanced',consent:2,
   track,readRecommend,personalize:v.personalize!==false,stats:valid&&v.stats===true,since:0,
-  likeNotice:v.likeNotice===true}
+  likeNotice:v.likeNotice===true,hiddenStudies:Array.isArray(v.hiddenStudies)?v.hiddenStudies.filter(k=>['a헬라어 공부','a히브리어 공부','a영어 성경'].includes(k)):[]}
  for(const k of Object.keys(choices))if(typeof v[k]==='string'&&Object.hasOwn(choices[k],v[k]))result[k]=v[k]
  if(Number.isSafeInteger(v.since)&&v.since>0&&v.since<=Date.now())result.since=v.since
  return result
@@ -1185,13 +1185,33 @@ function row(k){
  const rand=k===randomKey
  const ids=channelPosts(k),i=ids[0],t=data[i]?.[0]
  const name=channelName(k)
- const desc=rand?'홈에서 무작위 글도 추천':t===5?'<i>World English Bible</i>':isStudy(i)?'원문과 한국어 번역':k.startsWith('a')?(profiles[k.slice(1)]?.[0]||source(i).category):k.startsWith('w')?(new Set(ids.map(id=>source(id).author)).size>1?source(i).category:profileName(source(i).author)):'주제'
+ const desc=rand?'원어와 영어 성경도 가끔 추천':t===5?'<i>World English Bible</i>':isStudy(i)?'원문과 한국어 번역':k.startsWith('a')?(profiles[k.slice(1)]?.[0]||source(i).category):k.startsWith('w')?(new Set(ids.map(id=>source(id).author)).size>1?source(i).category:profileName(source(i).author)):'주제'
  const art=rand?'':cover(t,i)
  if(k.startsWith('w'))return `<div class="row"><div class="who workLabel">${art}<span>${name}<small>${desc}</small></span></div>${followBtn(k)}</div>`
  return `<div class="row"><button class="who" data-view="${k}">${art}<span>${name}<small>${desc}</small></span></button>${followBtn(k)}</div>`
 }
 const tabs=['추천','계정','문헌','팔로잉']
 const studyKeys=['a헬라어 공부','a히브리어 공부','a영어 성경'].filter(k=>index.has(k))
+// Language previews are independent of author discovery and never imply a follow.
+function previewLanguage(key){
+ if(!follows.has(randomKey)||follows.has(key)||prefs.hiddenStudies.includes(key))return false
+ return records.find(e=>e?.action==='follow'&&e.key===key)?.added!==false
+}
+function languagePool(now){
+ const recent=orderedFeed(now,false).filter(isStudy)
+ const keys=shuffled(studyKeys.filter(previewLanguage))
+ const lastSeen=k=>recent.findIndex(i=>'a'+source(i).author===k)
+ const age=k=>lastSeen(k)<0?Infinity:lastSeen(k)
+ keys.sort((a,b)=>age(b)-age(a))
+ const related=new Set(localSeeds().flatMap(i=>savedRows.get(i)?.[8]||[]))
+ const decks=keys.map(k=>shuffled(channelPosts(k).filter(i=>!schedule.slots[i]&&
+  (navigator.onLine||ready(i)))).sort((a,b)=>Number(related.has(b))-Number(related.has(a))))
+ const result=[]
+ while(decks.some(deck=>deck.length)){
+  for(const deck of decks)if(deck.length)result.push(deck.shift())
+ }
+ return result
+}
 const refreshKey=personal('lights-refresh')
 let rounds=readStore(refreshKey,0)
 if(!Number.isSafeInteger(rounds)||rounds<0)rounds=0
@@ -1256,6 +1276,11 @@ function toggleFollow(k,button){
  const yes=!follows.has(k)
  if(yes)follows.add(k);else follows.delete(k)
  record('follow',k,yes)
+ if(studyKeys.includes(k)){
+  prefs.hiddenStudies=prefs.hiddenStudies.filter(key=>key!==k)
+  if(!yes)prefs.hiddenStudies.push(k)
+  savePrefs()
+ }
  try{localStorage.setItem(followKey,JSON.stringify([...follows]))}catch{say('이 화면에서만 유지됩니다')}
  for(const b of document.querySelectorAll('.follow'))if(b.dataset.key===k){
   b.setAttribute('aria-pressed',yes)
@@ -1303,7 +1328,8 @@ function applyFollow(){
   else{
    queue=queue.filter(match)
    if(feed.children.length){
-    const leaving=[...feed.children].filter(a=>!match(+a.dataset.id)&&a.getBoundingClientRect().top>innerHeight)
+    const leaving=[...feed.children].filter(a=>!a.dataset.shared&&!match(+a.dataset.id)&&
+     (isStudy(+a.dataset.id)||a.getBoundingClientRect().top>innerHeight))
     leaving.forEach(untrack)
    }
   }
@@ -1560,7 +1586,8 @@ setInterval(checkDay,60000)
 function match(i){
  if(lib)return true
  if(following)return subscribed(i)&&(!scope||keys(i).includes(scope))
- return discovered(i)&&(!isStudy(i)||subscribed(i))
+ if(isStudy(i))return subscribed(i)||previewLanguage('a'+source(i).author)
+ return discovered(i)
 }
 
 function verseParts(i){
@@ -2060,7 +2087,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.27'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.28'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2370,13 +2397,28 @@ function planFeed(ranked,now,refresh=false){
  const future=Object.keys(slots).map(Number).filter(i=>slots[i]>now)
  const dates=future.map(i=>slots[i]).sort((a,b)=>a-b)
  for(const i of future)delete slots[i]
+ const previews=languagePool(now)
+ // Existing readers keep the order and times of the posts already assigned.
+ if(!initial&&!refresh&&previews.length){
+  const past=orderedFeed(now)
+  if(!past.some(isStudy)){
+   for(const n of [4,13,22]){
+    if(!previews.length||n>=past.length)break
+    const left=assignedAt(past[n-1]),right=assignedAt(past[n])
+    const at=Math.floor((left+right)/2)
+    if(left>right+1&&Date.parse(times[previews[0]])<=at)slots[previews.shift()]=at
+   }
+  }
+ }
  if(initial){
+  const positions=new Set([4,14,24].map(n=>n+Math.floor(Math.random()*2)))
   let start=Math.max(now-Math.floor(Math.random()*25)*60000,Date.parse(times[ranked[0]])||0)
   let last,other
   for(let n=0;n<30&&ranked.length;n++){
-   const i=pickForSlot(ranked,start,last,other)
+   const preview=positions.has(n)&&previews.length&&(Date.parse(times[previews[0]])||0)<=start
+   const i=preview?previews.shift():pickForSlot(ranked,start,last,other)
    if(i===undefined)break
-   ranked.splice(ranked.indexOf(i),1)
+   if(!preview)ranked.splice(ranked.indexOf(i),1)
    slots[i]=start
    other=last;last=source(i).author
    start-=(n<6?30+Math.floor(Math.random()*65):12+Math.floor(Math.random()*24))*60000
@@ -2385,7 +2427,10 @@ function planFeed(ranked,now,refresh=false){
   const daily=ranked.includes(todayPost)&&!future.includes(todayPost)
   if(daily)slots[todayPost]=now
   if(refresh){
-   const count=Math.max(daily?3:2,2+Math.floor(Math.random()*3))
+   // Keep the first two slots for newly discovered accounts.
+   const offer=previews.length&&!orderedFeed(now,false).slice(0,7).some(isStudy)&&!ranked.slice(0,4).some(isStudy)
+   if(offer)ranked.splice(2,0,previews.shift())
+   const count=Math.max((daily?1:0)+(offer?3:2),2+Math.floor(Math.random()*3))
    let offset=daily?1:0
    for(const i of ranked){
     if(slots[i])continue
@@ -2396,6 +2441,15 @@ function planFeed(ranked,now,refresh=false){
  }
  if(!initial&&!schedule.mixed)mixExisting(ranked.filter(i=>!slots[i]),now)
  schedule.mixed=true
+ // Spread remaining previews through future recommendations and older pages.
+ let gap=5+Math.floor(Math.random()*5)
+ for(let n=0;n<ranked.length&&previews.length;n++){
+  if(slots[ranked[n]])continue
+  if(isStudy(ranked[n])){gap=7;continue}
+  if(--gap>0)continue
+  ranked.splice(n,0,previews.shift())
+  gap=9+Math.floor(Math.random()*5)
+ }
  let next=now
  schedule.pending=[]
  for(const i of ranked){
@@ -2677,8 +2731,10 @@ function olderBatch(limit=6,cachedOnly=!navigator.onLine){
  while(pool.length&&picks.length<limit){
   const recentAuthors=new Set(queue.slice(-2).concat(picks).slice(-2).map(i=>source(i).author))
   const last=source(picks.at(-1)??queue.at(-1)).author
-  const varied=i=>!recentAuthors.has(source(i).author)
-  const chosen=pool.find(i=>related.has(i)&&varied(i))??pool.find(varied)??pool.find(i=>source(i).author!==last)??pool[0]
+  const recentStudy=!following&&queue.slice(-5).concat(picks).slice(-5).some(isStudy)
+  const varied=i=>!recentAuthors.has(source(i).author)&&(!recentStudy||!isStudy(i)||subscribed(i))
+  const chosen=pool.find(i=>related.has(i)&&varied(i))??pool.find(varied)
+   ??pool.find(i=>source(i).author!==last&&(!recentStudy||!isStudy(i)))??pool[0]
   picks.push(chosen)
   pool.splice(pool.indexOf(chosen),1)
  }
