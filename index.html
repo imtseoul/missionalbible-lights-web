@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-SfW48QMIbc44h9VO6lktk9xpD2LX1rPXfr7pFd7c+M8='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-tnqEfKZWM9DE5L6cpvjaauhxSqiXuXgb2u+C7J+0NP0='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.11">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="lights">
-<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12151a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <link rel="icon" href="./favicon.png?v=7" type="image/png" sizes="64x64">
 <link rel="icon" href="./favicon.svg?v=7" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=7" sizes="180x180">
@@ -515,7 +517,10 @@ main:has(#boot) #more{display:none}
  .study.he .example{font-size:calc(25px*var(--scale))}
 }
 :root[data-dark]{--follow-text:#81c4f4;--nav-ink:#69a2cc;--nav-soft:#2f294c;color-scheme:dark;--paper:#12151a;--ink:#f1f3f7;--muted:#b0bac9;--soft:#242932;--rule:#303640;--tint:#233957;--danger:#ff9794;--accent:#8bb9ff;--control:#727e90;scrollbar-color:#525a69 var(--paper)}
-body,header,.profilebar,#manager .controls,dialog,.bar select,textarea{background:var(--paper);color:var(--ink)}
+html{color-scheme:light;min-height:100%}
+@media(prefers-color-scheme:dark){html:not([data-theme-ready]){color-scheme:dark;--paper:#12151a}}
+html,body,header,.profilebar,#manager .controls,dialog,.bar select,textarea{background:var(--paper);color:var(--ink)}
+body{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom,0px)}
 #logo svg path,.aboutLogo svg path{fill:var(--navy)}
 [data-dark] :is(#logo,.aboutLogo) svg path{fill:var(--ink)}
 article+article::before{background:var(--rule);opacity:.67}
@@ -849,7 +854,13 @@ const darkQuery=matchMedia('(prefers-color-scheme: dark)')
 function paintTheme(mode){
  const dark=mode==='dark'||(mode!=='light'&&darkQuery.matches)
  document.documentElement.toggleAttribute('data-dark',dark)
- document.querySelector('meta[name="theme-color"]').content=dark?'#12151a':'#ffffff'
+ document.documentElement.setAttribute('data-theme-ready','')
+ const color=dark?'#12151a':'#ffffff'
+ for(const meta of document.querySelectorAll('meta[name="theme-color"]'))meta.content=color
+ document.querySelector('meta[name="color-scheme"]').content=dark?'dark':'light'
+ const manifest=document.querySelector('link[rel="manifest"]')
+ const href=dark?'./dark.webmanifest?v=1':'./site.webmanifest?v=10'
+ if(manifest.getAttribute('href')!==href)manifest.setAttribute('href',href)
 }
 try{
  const id=JSON.parse(localStorage.getItem('lights-active-v1')||'""')
@@ -1972,7 +1983,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.10'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.11'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
