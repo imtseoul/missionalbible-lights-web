@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-CraMjfBBRaKNFidsa3fmRfWCKbTFo0ZhSPxrBgmSLUU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.13">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-tFolE5y+w/VUIh2uQw50YcEao3vE3KW5Gszhl3EU0TM='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.14">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -792,9 +792,9 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <p>이용 문의 · <a href="mailto:info@imt.or.kr">info@imt.or.kr</a></p>
  </div>
  <div class="pane prose" data-page="privacy" data-title="개인정보 처리 안내" hidden>
-  <p class="stamp">lights · 2026년 12월 19일</p>
+  <p class="stamp">lights · 2026년 12월 20일</p>
   <h3>이 브라우저에 저장되는 기록</h3>
-  <p>이름이나 별명, 사용자 구분 번호, 설정, 팔로우, 좋아요, 새로고침 횟수와 지금까지 열린 계정을 저장합니다. ‘읽기 기록 저장’을 켜면 글 번호, 열람 시각과 글이 화면에 보인 시간을 바탕으로 계산한 점수도 저장합니다.</p>
+  <p>이름이나 별명, 사용자 구분 번호, 설정, 팔로우, 좋아요, 새로고침 횟수, 개인별 피드 배정 일정과 지금까지 열린 계정을 저장합니다. ‘읽기 기록 저장’을 켜면 글 번호, 열람 시각과 글이 화면에 보인 시간을 바탕으로 계산한 점수도 저장합니다.</p>
   <p>사용자는 비밀번호 없이 전환할 수 있습니다. 같은 브라우저를 쓰는 사람도 내 기록을 볼 수 있습니다.</p>
   <h3>서버로 보내는 정보</h3>
   <p>서버에는 피드 추천 방식과 새로고침 단계, 화면에 표시할 글의 번호를 보냅니다. 열람 기록이나 좋아요, 팔로우 목록을 통째로 보내지 않습니다. 프로필에서 검색을 실행하면 계정과 검색어가 전송됩니다.</p>
@@ -819,7 +819,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <p>기록은 사이트 주소와 브라우저별로 저장됩니다. 기기나 주소가 바뀌면 이전 브라우저에서 백업한 파일을 새 주소의 ‘설정 → 백업 및 복원’에서 가져오세요.</p>
   <button class="prefRow" data-go="files" data-symbol="files">백업 및 복원</button>
   <h3>본문과 출처</h3>
-  <p>한국어 성경은 히브리어와 헬라어 본문을 AI로 번역한 글입니다. 프로필의 이름은 본문 화자나 전통적인 저자 표기를 따릅니다. 게시물에 표시된 날짜는 lights에 공개된 날입니다.</p>
+  <p>한국어 성경은 히브리어와 헬라어 본문을 AI로 번역한 글입니다. 프로필의 이름은 본문 화자나 전통적인 저자 표기를 따릅니다. 글 옆의 시간은 내 피드에 글이 배정된 뒤 얼마나 지났는지 나타냅니다. 처음에는 최근 하루 안에서 글마다 배정 시각을 정합니다. 이후에는 앱을 닫아 두어도 개인별 일정에 따라 글이 쌓입니다. 아직 내 피드에 배정되지 않은 글은 lights 공개 시각을 기준으로 표시합니다.</p>
   <p>글을 인용할 때는 장절이나 문헌의 출처를 밝히고 아래의 자료별 이용 조건을 확인하세요.</p>
   <button class="prefRow" data-go="rights" data-symbol="copyright">자료별 이용 조건</button>
  </div>
@@ -1279,6 +1279,7 @@ function insertNext(k){
  const existing=new Set([...feed.children].map(el=>+el.dataset.id))
  const pick=shuffled(channelPosts(k)).find(i=>!existing.has(i)&&!recent.slice(-12).includes(i))
  if(pick===undefined)return
+ assignFeed([pick])
  anchor.insertAdjacentHTML('afterend',card(pick));anchor.nextElementSibling.classList.add('fresh')
  queue.push(pick);recent.push(pick);observeCards()
 }
@@ -1341,6 +1342,8 @@ function arrange(res,request){
   batch.push(i);delivered.add(i)
  }
  if(request.first)add(todayPost)
+ const due=duePosts(Date.now()).filter(available)
+ for(const i of due.slice(0,2))add(i)
  const storyTime=(request.newVisit&&seeds.length)||Math.floor(turn/6)%4===1
  if(storyTime){
   const sourceIds=seeds.length?seeds:recent.slice(-6).reverse()
@@ -1355,6 +1358,10 @@ function arrange(res,request){
  }
  for(const name of introduced){
   if(batch.length<6&&!batch.some(i=>source(i).author===name))add([...related,...baseline,...pool].find(i=>available(i)&&source(i).author===name))
+ }
+ for(const i of due){
+  if(batch.length>=4)break
+  add(i)
  }
  for(let slot=batch.length;slot<6;slot++){
   const order=
@@ -1965,6 +1972,7 @@ function addUser(name,backup){
   store('galpi-likes-v1',backup.likes)
   store('galpi-follows-1',backup.follows)
   store('galpi-reading-1',{views:backup.views})
+  store('lights-feed-clock-v1',backup.schedule)
   store('lights-refresh',backup.rounds)
   store('lights-preferences-v1',{...backup.prefs,stats:false})
   store('lights-speakers',backup.speakers)
@@ -2005,7 +2013,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.13'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.14'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2148,7 +2156,7 @@ $('#eraseData').onclick=()=>{
    if(prefs.stats)localStorage.removeItem(visitKey)
    leaving=true
    active.clear()
-   for(const k of [likeKey,key,followKey,storageKey,eventKey,prefsKey,refreshKey,personal('lights-speakers')])localStorage.removeItem(k)
+   for(const k of [likeKey,key,followKey,storageKey,eventKey,prefsKey,refreshKey,scheduleKey,personal('lights-speakers')])localStorage.removeItem(k)
    setUser('')
   }
  }catch{warn('브라우저 저장 설정을 확인해 주세요.')}
@@ -2216,7 +2224,7 @@ journal.querySelector('.journalTabs').onclick=e=>{
  logTab=e.target.dataset.log;limit=40;warn('');renderLog()
 }
 $('#exportFile').onclick=()=>{
- const dump={format:'lights-personal-1',rounds,prefs,speakers:[...known],name:current.name,likes,follows:[...follows],views:historyLog,events:records}
+ const dump={format:'lights-personal-1',schedule,rounds,prefs,speakers:[...known],name:current.name,likes,follows:[...follows],views:historyLog,events:records}
  const link=document.createElement('a')
  link.download='lights-'+new Date(Date.now()+32400000).toISOString().slice(0,10)+'.json'
  link.href=URL.createObjectURL(new Blob([JSON.stringify(dump)],{type:'application/json'}))
@@ -2233,7 +2241,7 @@ function parseBackup(o){
   views[+id]={at:x.at,value:x.value}
  }
  const speakers=Array.isArray(o.speakers)?o.speakers.filter(x=>typeof x==='string'&&index.has('a'+x)):[]
- return {prefs:preferences(o.prefs),speakers,rounds:Number.isSafeInteger(o.rounds)&&o.rounds>=0?o.rounds:0,likes:[...new Set(o.likes)],follows:[...new Set(o.follows)],views,events:o.events.map(({key,at,added,action})=>({key,at,added,action}))}
+ return {schedule:parseSchedule(o.schedule),prefs:preferences(o.prefs),speakers,rounds:Number.isSafeInteger(o.rounds)&&o.rounds>=0?o.rounds:0,likes:[...new Set(o.likes)],follows:[...new Set(o.follows)],views,events:o.events.map(({key,at,added,action})=>({key,at,added,action}))}
 }
 $('#archive').onchange=async e=>{
  const file=e.target.files[0];e.target.value=''
@@ -2247,36 +2255,91 @@ $('#archive').onchange=async e=>{
  }catch{warn('기록을 가져오지 못했습니다. lights 백업 파일과 저장 공간을 확인하세요.')}
 }
 
-function postAge(ms,now=Date.now()){
- const day=dayNumber(new Date(now))-dayNumber(new Date(ms))
- if(day<1){
-  const minutes=Math.max(0,Math.floor((now-ms)/60000))
-  return minutes<1?'방금':minutes<60?minutes+'분':Math.floor(minutes/60)+'시간'
+const scheduleKey=personal('lights-feed-clock-v1')
+function parseSchedule(raw){
+ const slots={},pending=new Set()
+ for(const [id,at] of Object.entries(raw?.slots||{})){
+  if(String(+id)===id&&Number.isSafeInteger(+id)&&data[+id]&&Number.isSafeInteger(at)&&at>0&&at<=Date.now()+366*864e5)slots[id]=at
  }
- if(day<7)return day+'일'
+ if(Array.isArray(raw?.pending))for(const i of raw.pending)if(Number.isInteger(i)&&slots[i])pending.add(i)
+ return {slots,pending:[...pending]}
+}
+let schedule=parseSchedule(readStore(scheduleKey,null))
+function syncSchedule(){
+ const saved=readStore(scheduleKey,null)
+ if(saved)schedule=parseSchedule(saved)
+}
+function duePosts(now){
+ syncSchedule()
+ return schedule.pending.filter(i=>schedule.slots[i]<=now).sort((a,b)=>schedule.slots[b]-schedule.slots[a])
+}
+function assignFeed(ids,now=Date.now()){
+ syncSchedule()
+ const {slots}=schedule
+ const initial=!Object.keys(slots).length
+ let start=now-Math.floor(Math.random()*25)*60000
+ const pending=new Set(schedule.pending)
+ for(const i of ids){
+  if(!slots[i]||slots[i]>now)slots[i]=initial?start:now
+  if(times[i])slots[i]=Math.max(slots[i],Date.parse(times[i]))
+  pending.delete(i)
+  start-=(30+Math.floor(Math.random()*65))*60000
+ }
+ // Plan from the current catalog only. A later release cannot enter an earlier slot.
+ const pool=shuffled(data.map((_,i)=>i).filter(i=>!slots[i]&&discovered(i)&&(!isStudy(i)||subscribed(i))))
+ if(initial){
+  for(const i of pool.splice(0,24)){
+   slots[i]=start
+   pending.add(i)
+   start-=(12+Math.floor(Math.random()*24))*60000
+  }
+ }
+ let next=now
+ for(const i of pending)next=Math.max(next,slots[i])
+ for(const i of pool){
+  next+=(35+Math.floor(Math.random()*56))*60000
+  if(next>now+365*864e5)break
+  slots[i]=next
+  pending.add(i)
+ }
+ schedule.pending=[...pending]
+ try{localStorage.setItem(scheduleKey,JSON.stringify(schedule))}catch{if(!storageWarned){storageWarned=true;say('개인 피드 일정을 저장할 공간이 부족합니다.')}}
+}
+function postAge(ms,now=Date.now()){
+ const minutes=Math.max(0,Math.floor((now-ms)/60000))
+ if(minutes<1440)return minutes<1?'방금':minutes<60?minutes+'분':Math.floor(minutes/60)+'시간'
+ const days=Math.floor(minutes/1440)
+ if(days<7)return days+'일'
  const date=new Date(ms+32400000)
  const year=date.getUTCFullYear()
  return (year===new Date(now+32400000).getUTCFullYear()?'':year+'년 ')+(date.getUTCMonth()+1)+'월 '+date.getUTCDate()+'일'
 }
-function timeDetails(ms,now){
- const kst=new Date(ms+32400000).toISOString()
- const same=dayNumber(new Date(ms))===dayNumber(new Date(now))
- return 'lights 게시 '+kst.slice(0,10).replaceAll('-','.')+(same?' '+kst.slice(11,16)+' KST':'')
+function timeDetails(i,now){
+ const released=Date.parse(times[i])
+ const at=schedule.slots[i]
+ const assigned=at&&at<=now
+ const ms=assigned?Math.max(released,at):released
+ const format=t=>new Date(t+32400000).toISOString().slice(0,16).replace('T',' ')+' KST'
+ const full=(assigned?'내 피드 배정 '+format(ms)+' · ':'')+'lights 공개 '+format(released)
+ return {stamp:new Date(ms).toISOString(),label:postAge(ms,now),full}
 }
 function published(i){
- const stamp=times[i]
- const ms=Date.parse(stamp),now=Date.now(),full=timeDetails(ms,now)
- return '<time class="date" datetime="'+stamp+'" title="'+full+'" aria-label="'+full+'">'+postAge(ms,now)+'</time>'
+ const {stamp,label,full}=timeDetails(i,Date.now())
+ return '<time class="date" data-post="'+i+'" datetime="'+stamp+'" title="'+full+'" aria-label="'+full+'">'+label+'</time>'
 }
 function updatePostTimes(){
  if(document.hidden)return
  const now=Date.now()
  document.querySelectorAll('time.date').forEach(el=>{
-  const ms=Date.parse(el.dateTime),label=postAge(ms,now),full=timeDetails(ms,now)
+  const {stamp,label,full}=timeDetails(+el.dataset.post,now)
+  if(el.dateTime!==stamp)el.dateTime=stamp
   if(el.textContent!==label)el.textContent=label
   if(el.title!==full){el.title=full;el.setAttribute('aria-label',full)}
  })
 }
+window.addEventListener('storage',e=>{
+ if(e.key===scheduleKey){schedule=parseSchedule(readStore(scheduleKey,null));updatePostTimes()}
+})
 function clockTick(){
  updatePostTimes()
  setTimeout(clockTick,60020-Date.now()%60000)
@@ -2496,6 +2559,7 @@ async function append(animate=false){
  }
  more.hidden=mode&&!rest.length
  if(!batchIds.length){if(!mode)showRetry();return}
+ assignFeed(batchIds)
  feed.insertAdjacentHTML('beforeend',batchIds.map(card).join(''))
  if(animate){
   const batch=Array.from(feed.children).slice(-batchIds.length)
