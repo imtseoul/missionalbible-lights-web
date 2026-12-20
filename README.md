@@ -65,6 +65,6 @@ Scripture quoted by permission. Quotations designated (NET) are from the *NET Bi
 
 ## 현대 신학과 교회사 자료
 
-[The Gospel Coalition의 신학 에세이](https://www.thegospelcoalition.org/essays/) 가운데 개별 글에 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ko)이 표시된 영어 본문을 발췌해 AI로 한국어로 옮겼습니다. 글마다 저자와 제목을 표시하며 TGC 링크로 원문을 확인할 수 있습니다. 한국어 번역 발췌문에도 같은 조건을 적용합니다. 이미지를 나눌 때는 저자, 출처, 번역 표시와 라이선스를 유지해 주세요.
+[The Gospel Coalition의 신학 에세이](https://www.thegospelcoalition.org/essays/) 가운데 개별 글에 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ko)이 표시된 영어 본문을 발췌해 AI로 한국어로 옮겼습니다. 게시물 상단의 글 제목을 누르면 원문 링크, 번역 정보와 이용 조건을 확인할 수 있습니다. 한국어 번역 발췌문에도 같은 조건을 적용합니다. 이미지를 나눌 때는 저자와 제목, 출처와 이용 조건을 확인할 수 있는 글 주소를 유지해 주세요.
 
 오리게네스, 키프리아누스, 요한 크리소스토모스, 멜란히톤, 녹스, 휫필드의 글은 [CCEL](https://ccel.org/)에 수록된 영어 본문에서 옮겼습니다. 추가 교부 문헌은 [New Advent](https://www.newadvent.org/fathers/)의 영어 본문, 녹스의 기도론은 [1554년 영어 본문](https://www.webrevival.net/John_Knox/confession.php), 멜란히톤의 변증서는 [영어 전자본문](https://www.gutenberg.org/ebooks/6744)도 사용했습니다. 츠빙글리의 글은 [독일어 논제](https://www.glaubensstimme.de/doku.php?id=autoren%3Az%3Azwingli%3Azwinglis_67_schlussreden_artikel_fuer_das_1._religionsgespraech_zu_zuerich_29._jan._1523)에서 옮겼습니다. 에드워즈, 웨슬리, 스펄전, 무디, 메이천, 체스터턴의 글은 [Project Gutenberg](https://www.gutenberg.org/)의 영어 본문에서, 카이퍼와 바빙크의 글은 네덜란드어 본문에서 옮겼습니다.

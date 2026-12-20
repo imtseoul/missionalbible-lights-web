@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-M7vZu1xww4VoCQ51PNOzpQIDpfwu6kn17fiOC6X/hYo='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.37">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-a/qLdUuKVog4a4tbJXGg3AQw7Sfnr0wlCyebcSrmsDM='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.38">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -533,9 +533,13 @@ main:has(#boot) #more{display:none}
 .passageTitle{display:block;font:650 calc(16px * var(--scale))/1.45 var(--ui);letter-spacing:-.02em;color:var(--ink);margin:0 0 .48em;text-wrap:balance;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .netLink{display:flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin-left:auto;color:var(--muted);font:500 13px/1.4 var(--ui);text-decoration:none;letter-spacing:0}
 .actions .netLink{order:1}
-.essayLicense{margin-left:auto;order:1;font:500 12px/1.5 var(--ui);color:var(--muted);text-align:right;word-break:keep-all}
-.essayLicense a{display:inline-block;color:inherit;padding:11px 0;text-decoration:none;white-space:nowrap}
-.essayLicense a:is(:hover,:focus-visible){text-decoration:underline}
+.essayRef{min-width:0;overflow-wrap:anywhere}
+.essayRef summary{list-style:none;cursor:pointer;width:fit-content}
+.essayRef summary::-webkit-details-marker{display:none}
+.essayRef summary::after{content:"";display:inline-block;width:5px;height:5px;border:solid currentColor;border-width:0 1.3px 1.3px 0;transform:rotate(45deg);margin:0 3px 3px 6px}
+.essayRef[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+.essayRef .sourceNotice{display:block;margin:8px 0 2px;line-height:1.7}
+.essayRef a{display:inline-block;padding:4px 0}
 .logRow .netLink{width:fit-content}
 .netLink:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 .quote.english{font-size:calc(21px*var(--scale));line-height:max(1.48,calc(var(--readingHeight) - .2))}
@@ -874,7 +878,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <h3>영어 성경</h3>
   <p>영어 성경은 <a href="https://netbible.org/"><i>NET Bible</i>®</a>에서 인용합니다. 공유할 때는 글 아래의 (NET) 표기를 유지해 주세요. <a href="https://netbible.com/copyright/">영어 성경 인용 조건</a></p>
   <p lang="en">Scripture quoted by permission. Quotations designated (NET) are from the <i>NET Bible</i>® copyright ©1996, 2019 by Biblical Studies Press, L.L.C. <a href="https://netbible.com/">https://netbible.com/</a> All rights reserved.</p>
-  <h3>현대 신학</h3><p>The Gospel Coalition의 <a href="https://www.thegospelcoalition.org/essays/">신학 에세이</a>에서 발췌해 AI로 한국어로 옮겼습니다. 번역문에도 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko">CC BY-SA 4.0</a>이 적용됩니다. 글 아래의 TGC를 누르면 영어 원문이 열립니다. 공유할 때는 저자와 출처, 번역 표시, 이용 조건을 유지해 주세요.</p>
+  <h3>현대 신학</h3><p>The Gospel Coalition의 <a href="https://www.thegospelcoalition.org/essays/">신학 에세이</a>에서 발췌해 AI로 한국어로 옮겼습니다. 번역문에도 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko">CC BY-SA 4.0</a>이 적용됩니다. 게시물 상단의 글 제목을 누르면 영어 원문과 이용 조건을 확인할 수 있습니다. 공유할 때는 저자와 제목, 출처로 연결되는 글 주소를 유지해 주세요.</p>
   <h3>교부 문헌</h3><p><a href="https://patristics.missionalbible.org/rights.html">미셔널바이블 한국어 교부 문헌</a>에서 발췌한 번역에는 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>이 적용됩니다. 재배포할 때는 출처와 라이선스 링크를 표시하세요. 수정한 번역을 공유할 때는 변경 사실을 밝히고 같은 라이선스를 적용하세요.</p>
   <h3>신앙고백과 교리문답</h3><p>판본과 번역의 조건은 <a href="https://confessions.missionalbible.org/rights/index.html">종교개혁 시대 신앙고백 문헌의 출처와 이용 조건</a>에서 확인하세요.</p>
   <a href="https://github.com/imtseoul/missionalbible-lights#readme">자료별 출처 전체 보기</a>
@@ -1081,10 +1085,13 @@ const eraByAuthor=new Map(Object.entries({
 }))
 function topicOf(i){return eraByAuthor.get(data[i][6])??data[i][0]}
 function tgc(i){return topicOf(i)===5&&data[i][5].startsWith('https://www.thegospelcoalition.org/essay/')}
-function essayCredit(i){
- if(!tgc(i))return ''
+function postReference(i,work,pos){
+ const title=(work+' '+pos).trim()
+ if(!tgc(i))return '<span class="ref">'+title+'</span>'
  const href=encodeURI(data[i][5]).replaceAll("'",'%27')
- return '<span class="essayLicense"><a href="'+href+'" target="_blank" rel="noopener noreferrer" aria-label="TGC 영어 원문">TGC</a> · 번역 발췌 · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></span>'
+ return '<details class="essayRef"><summary class="ref" aria-label="'+title+' 출처와 이용 조건">'+title+'</summary>'+
+  '<span class="sourceNotice"><a href="'+href+'" target="_blank" rel="noopener noreferrer">The Gospel Coalition 원문</a><br>'+
+  '영어 본문을 발췌해 AI로 한국어로 옮겼습니다. 번역문에도 <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ko" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>이 적용됩니다.</span></details>'
 }
 // Keep the original three abstract prints and the corresponding panoramic artwork.
 const profilePrints=[
@@ -1757,7 +1764,7 @@ function card(i){
 <div class="by">${postHeader(i)}</div>
 ${heading?'<div class="passageTitle">'+heading+'</div>':''}
 ${long?`<div class="quote excerpt"><span class="read">${q}</span><button class="expand" aria-expanded="false" hidden>… 더 보기</button></div>`:`<div class="read">${parts?verseBody(parts,t===5):isStudy(i)?studyBody(i):'<span class="quote">'+q+'</span>'}</div>`}
-<div class="actions">${t===5?netLink:essayCredit(i)}
+<div class="actions">${t===5?netLink:''}
 <button class="like" title="좋아요" aria-label="좋아요" aria-pressed="${likes.includes(i)}">${icon('like')}</button>
 <button class="share" title="이미지로 공유" aria-label="이미지로 공유" aria-haspopup="dialog">${icon('share')}</button>
 </div></article>`
@@ -2319,7 +2326,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.37'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.38'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2785,7 +2792,7 @@ function postHeader(i,inProfile=false){
  const name=cover(t,i)+'<b>'+profileName(author)+'</b>'
  const who=inProfile&&keyNow==='a'+author?'<span class="source">'+name+'</span>':'<button class="source" aria-label="'+profileName(author)+' 프로필">'+name+'</button>'
  const follow=inProfile?'':'<span class="spacer" aria-hidden="true">·</span>'+followBtn('a'+author)
- return '<div class="byline"><div class="authorLine">'+who+follow+'</div><small>'+published(i)+'<span class="sep" aria-hidden="true">·</span><span class="ref">'+work+' '+pos+'</span></small></div>'
+ return '<div class="byline"><div class="authorLine">'+who+follow+'</div><small>'+published(i)+'<span class="sep" aria-hidden="true">·</span>'+postReference(i,work,pos)+'</small></div>'
 }
 function savePage(){
  if(!keyNow)return
@@ -2859,7 +2866,7 @@ function navigate(k,id){
  $('#findPost').setAttribute('aria-pressed',!!saved?.search)
  $('#credits').textContent=['히브리어와 그리스어 본문에서 AI 직역','미셔널 바이블 한국어 교부 문헌 · CC BY-SA 4.0','미셔널 바이블 종교개혁 시대 신앙고백 문헌','SBLGNT · CC BY 4.0','Westminster Leningrad Codex','NET Bible® · © 1996, 2019 Biblical Studies Press, L.L.C.'][t]
  if(!byAuthor&&Number(k.slice(1))>=1)$('#credits').textContent='판본과 번역 정보는 설정의 자료별 이용 조건에서 확인할 수 있습니다.'
- if(byAuthor&&eraByAuthor.has(author))$('#credits').textContent=topicOf(i)===5?'The Gospel Coalition · 한국어 AI 번역 발췌 · CC BY-SA 4.0':(['아브라함 카이퍼','헤르만 바빙크'].includes(author)?'네덜란드어':'영어')+'에서 AI 번역'
+ if(byAuthor&&eraByAuthor.has(author))$('#credits').textContent=topicOf(i)===5?'글 제목을 누르면 원문과 이용 조건을 확인할 수 있습니다.':(['아브라함 카이퍼','헤르만 바빙크'].includes(author)?'네덜란드어':'영어')+'에서 AI 번역'
  if(byAuthor&&['오리게네스','키프리아누스','요한 크리소스토모스','필리프 멜란히톤','존 녹스'].includes(author))$('#credits').textContent='영어 본문에서 AI 번역'
  if(byAuthor&&author==='나지안조스의 그레고리오스')$('#credits').textContent='제1신학강론은 미셔널바이블 교부 문헌에서 발췌 · 제38강론과 제45강론은 영어 번역본에서 AI 번역'
  if(byAuthor&&author==='울리히 츠빙글리')$('#credits').textContent='독일어에서 AI 번역'
@@ -3416,7 +3423,7 @@ function remeasure(){fontPass++;fitAll(feed);fitAll(timeline)}
 document.fonts.ready.then(remeasure)
 document.fonts.addEventListener('loadingdone',remeasure)
 feed.onclick=timeline.onclick=e=>{
- if(e.target.closest('.netLink,.essayLicense')){cancelTap();return}
+ if(e.target.closest('.netLink,.essayRef')){cancelTap();return}
  const b=e.target.closest('button,.read,.excerpt,.passageTitle')
  if(!b)return
  const article=b.closest('article'),i=+article.dataset.id
@@ -3634,8 +3641,7 @@ function drawCard(i){
   ctx.fillText(credit,92,y+45,890)
   if(tgc(i)){
    ctx.font='500 26px "Lights Sans",sans-serif'
-   ctx.fillText('TGC · 번역 발췌 · CC BY-SA 4.0',92,y+102,890)
-   ctx.fillText(postURL(i).replace('https://',''),92,y+142,890)
+   ctx.fillText('출처 · '+postURL(i).replace('https://',''),92,y+102,890)
   }
  }
  ctx.save()
@@ -3800,16 +3806,11 @@ function openSharedPost(){
 function decorateShared(el,i){
  el.dataset.shared='true'
  const notice=sourceNotice(i)
- if(notice){
+ if(notice&&!tgc(i)){
   const info=document.createElement('details')
   info.className='sourceNotice'
   info.innerHTML='<summary>이용 조건</summary><small></small><a href="https://github.com/imtseoul/missionalbible-lights#readme" target="_blank" rel="noopener">자료별 이용 조건</a>'
   info.querySelector('small').textContent=notice
-  if(tgc(i)){
-   const a=info.querySelector('a')
-   a.href='https://creativecommons.org/licenses/by-sa/4.0/deed.ko'
-   a.textContent='CC BY-SA 4.0 이용 조건'
-  }
   el.append(info)
  }
  const more=el.querySelector('.expand')
