@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-HUIojiaCSfeQAlmkywr97n6ghGINYCAiQfA5LfAAIL8='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.25">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-QpLgFZx+ry6Ze8Csaj4ntYjj3ZxxusEtP3zTBaqAc2o='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.26">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2044,7 +2044,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.25'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.26'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2293,7 +2293,11 @@ function parseSchedule(raw){
   if(String(+id)===id&&Number.isSafeInteger(+id)&&data[+id]&&Number.isSafeInteger(at)&&at>0&&at<=Date.now()+366*864e5)slots[id]=at
  }
  if(Array.isArray(raw?.pending))for(const i of raw.pending)if(Number.isInteger(i)&&slots[i])pending.add(i)
- return {slots,pending:[...pending]}
+ const ties={}
+ for(const [id,value] of Object.entries(raw?.ties||{})){
+  if(Object.hasOwn(slots,id)&&Number.isFinite(value)&&value>=0&&value<data.length)ties[id]=value
+ }
+ return {slots,pending:[...pending],ties,mixed:raw?.mixed===true}
 }
 let schedule=parseSchedule(readStore(scheduleKey,null))
 function syncSchedule(){
@@ -2309,7 +2313,33 @@ function assignedAt(i){
 function orderedFeed(now,filtered=true){
  return Object.keys(schedule.slots).map(Number)
   .filter(i=>assignedAt(i)<=now&&(!filtered||match(i)))
-  .sort((a,b)=>assignedAt(b)-assignedAt(a)||b-a)
+  .sort((a,b)=>assignedAt(b)-assignedAt(a)||(schedule.ties?.[b]??b)-(schedule.ties?.[a]??a)||b-a)
+}
+// Pick only posts already published at this point in the timeline.
+function pickForSlot(ranked,at,last,other){
+ const valid=i=>(Date.parse(times[i])||0)<=at
+ const varied=i=>source(i).author!==last
+ return ranked.find(i=>valid(i)&&varied(i)&&source(i).author!==other)
+  ??ranked.find(i=>valid(i)&&varied(i))??ranked.find(valid)
+}
+function mixExisting(ranked,now){
+ // Earlier versions placed whole releases at one instant. Preserve their stamps
+ // and relative order, inserting an eligible post only between repeated authors.
+ const previous=orderedFeed(now).slice(0,30)
+ const ties=schedule.ties??={}
+ for(let n=1;n<previous.length;n++){
+  const left=previous[n-1],right=previous[n]
+  const author=source(left).author
+  if(source(right).author!==author)continue
+  const top=assignedAt(left),bottom=assignedAt(right)
+  const at=bottom+Math.floor((top-bottom)/2)
+  const chosen=ranked.find(i=>i!==todayPost&&source(i).author!==author&&(Date.parse(times[i])||0)<=at)
+  if(chosen===undefined)continue
+  ranked.splice(ranked.indexOf(chosen),1)
+  schedule.slots[chosen]=at
+  if(top===bottom)ties[chosen]=(left+right)/2
+  else if(at===bottom)ties[chosen]=right+.5
+ }
 }
 function planFeed(ranked,now,refresh=false){
  const {slots}=schedule
@@ -2319,9 +2349,14 @@ function planFeed(ranked,now,refresh=false){
  const dates=future.map(i=>slots[i]).sort((a,b)=>a-b)
  for(const i of future)delete slots[i]
  if(initial){
-  let start=now-Math.floor(Math.random()*25)*60000
-  for(const [n,i] of ranked.splice(0,30).entries()){
-   slots[i]=Math.max(start,Date.parse(times[i])||0)
+  let start=Math.max(now-Math.floor(Math.random()*25)*60000,Date.parse(times[ranked[0]])||0)
+  let last,other
+  for(let n=0;n<30&&ranked.length;n++){
+   const i=pickForSlot(ranked,start,last,other)
+   if(i===undefined)break
+   ranked.splice(ranked.indexOf(i),1)
+   slots[i]=start
+   other=last;last=source(i).author
    start-=(n<6?30+Math.floor(Math.random()*65):12+Math.floor(Math.random()*24))*60000
   }
  }else{
@@ -2337,6 +2372,8 @@ function planFeed(ranked,now,refresh=false){
    }
   }
  }
+ if(!initial&&!schedule.mixed)mixExisting(ranked.filter(i=>!slots[i]),now)
+ schedule.mixed=true
  let next=now
  schedule.pending=[]
  for(const i of ranked){
@@ -2609,9 +2646,10 @@ function olderBatch(limit=6,cachedOnly=!navigator.onLine){
  }
  const picks=[]
  while(pool.length&&picks.length<limit){
+  const recentAuthors=new Set(queue.slice(-2).concat(picks).slice(-2).map(i=>source(i).author))
   const last=source(picks.at(-1)??queue.at(-1)).author
-  const varied=i=>source(i).author!==last
-  const chosen=pool.find(i=>related.has(i)&&varied(i))??pool.find(varied)??pool[0]
+  const varied=i=>!recentAuthors.has(source(i).author)
+  const chosen=pool.find(i=>related.has(i)&&varied(i))??pool.find(varied)??pool.find(i=>source(i).author!==last)??pool[0]
   picks.push(chosen)
   pool.splice(pool.indexOf(chosen),1)
  }
