@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-UsB88Y4Vv95rPdYqNIfUbFlN5URntBVobyQk8VugKaI='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.24">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-HUIojiaCSfeQAlmkywr97n6ghGINYCAiQfA5LfAAIL8='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.25">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -918,7 +918,7 @@ window.addEventListener('appinstalled',()=>{
 })
 
 
-if('serviceWorker' in navigator&&location.protocol==='https:'){
+if('serviceWorker' in navigator&&isSecureContext&&location.protocol!=='file:'){
  navigator.serviceWorker.addEventListener('controllerchange',syncInstallColor)
  window.addEventListener('pageshow',syncInstallColor)
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
@@ -1189,7 +1189,7 @@ function advance(){
 }
 const switching=sessionStorageSafe()
 function sessionStorageSafe(){try{const was=sessionStorage.getItem('lights-switch')===current.id;sessionStorage.removeItem('lights-switch');return was}catch{return false}}
-if(!switching&&performance.getEntriesByType('navigation')[0]?.type==='reload'&&!location.hash&&!new URLSearchParams(location.search).has('post')&&readStore(personal('lights-speakers'),null))advance()
+if(navigator.onLine&&!switching&&performance.getEntriesByType('navigation')[0]?.type==='reload'&&!location.hash&&!new URLSearchParams(location.search).has('post')&&readStore(personal('lights-speakers'),null))advance()
 function discovered(i){
  const author=source(i).author
  return known.has(author)||follows.has('a'+author)
@@ -1338,16 +1338,18 @@ function arrange(res,request,delivered,recent,turn){
  const preferred=neighbors.filter(i=>!isStudy(i)).map(i=>source(i).author)
  const introduced=[]
  if(!start.size)for(const a of names.slice(0,5))start.add(a)
+ if(data[todayPost])start.add(source(todayPost).author)
  if(request.newVisit){
-  for(const a of new Set([...preferred,...names])){
-   if(start.has(a)||follows.has('a'+a))continue
+  // A daily author or a previous personalized pick can already occupy a discovery slot.
+  const others=catalog.directory.filter(([t])=>t<3).map(([,,a])=>displayAuthor(a))
+  for(const a of new Set([...preferred,...names,...others])){
+   if(start.has(a)||follows.has('a'+a)||!channelPosts('a'+a).some(i=>!delivered.has(i)))continue
    introduced.push(a);start.add(a)
    if(introduced.length===2)break
   }
  }else if(!known.size||start.size<5){
   for(const a of names)start.add(a)
  }
- if(data[todayPost])start.add(source(todayPost).author)
  const allowed=i=>data[i]&&(subscribed(i)||(!isStudy(i)&&start.has(source(i).author)))
  const available=i=>!delivered.has(i)&&allowed(i)
  const pool=shuffled(data.map((_,i)=>i).filter(available))
@@ -1360,6 +1362,9 @@ function arrange(res,request,delivered,recent,turn){
   batch.push(i);delivered.add(i)
  }
  if(request.first)add(todayPost)
+ for(const name of introduced){
+  if(batch.length<6&&!batch.some(i=>source(i).author===name))add([...related,...baseline,...pool].find(i=>available(i)&&source(i).author===name))
+ }
  const storyTime=(request.newVisit&&seeds.length)||Math.floor(turn/6)%4===1
  if(storyTime){
   const sourceIds=seeds.length?seeds:recent.slice(-6).reverse()
@@ -1371,9 +1376,6 @@ function arrange(res,request,delivered,recent,turn){
    lastSeries=id
    break
   }
- }
- for(const name of introduced){
-  if(batch.length<6&&!batch.some(i=>source(i).author===name))add([...related,...baseline,...pool].find(i=>available(i)&&source(i).author===name))
  }
  for(let slot=batch.length;slot<6;slot++){
   const order=
@@ -1400,7 +1402,7 @@ async function prepareAssignments(token){
    }
    throw Error('new day')
   }
-  storeRows(res.items,false)
+  storeRows(res.items)
  }catch{
   if(token!==requestIndex)return
   syncSchedule()
@@ -1427,8 +1429,9 @@ async function prepareAssignments(token){
  }
  try{localStorage.setItem(personal('lights-speakers'),JSON.stringify([...known]))}catch{}
  if(manager.open)listChannels()
- planFeed(ranked,now)
+ planFeed(ranked,now,request.newVisit)
  refreshed=false
+ return true
 }
 function showRetry(){
  more.hidden=false;more.classList.add('retry')
@@ -1530,6 +1533,7 @@ function checkDay(){
 window.addEventListener('online',()=>{
  if(catalog.day!==dayNumber()&&!keyNow&&!scrollY){location.reload();return}
  document.querySelectorAll('.pendingPost').forEach(queuePost)
+ if(!lib&&!keyNow&&!homeBusy&&more.hidden&&queue.length)more.hidden=!hasMore()
  if(more.classList.contains('retry'))requestMore()
 })
 document.addEventListener('visibilitychange',()=>{syncRead();checkDay()})
@@ -2040,7 +2044,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.24'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.25'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2307,7 +2311,7 @@ function orderedFeed(now,filtered=true){
   .filter(i=>assignedAt(i)<=now&&(!filtered||match(i)))
   .sort((a,b)=>assignedAt(b)-assignedAt(a)||b-a)
 }
-function planFeed(ranked,now){
+function planFeed(ranked,now,refresh=false){
  const {slots}=schedule
  const initial=!Object.keys(slots).length
  // Keep elapsed assignments immutable, including those never opened.
@@ -2320,8 +2324,18 @@ function planFeed(ranked,now){
    slots[i]=Math.max(start,Date.parse(times[i])||0)
    start-=(n<6?30+Math.floor(Math.random()*65):12+Math.floor(Math.random()*24))*60000
   }
- }else if(ranked.includes(todayPost)&&!future.includes(todayPost)){
-  slots[todayPost]=now
+ }else{
+  const daily=ranked.includes(todayPost)&&!future.includes(todayPost)
+  if(daily)slots[todayPost]=now
+  if(refresh){
+   const count=Math.max(daily?3:2,2+Math.floor(Math.random()*3))
+   let offset=daily?1:0
+   for(const i of ranked){
+    if(slots[i])continue
+    slots[i]=now-offset++
+    if(offset>=count)break
+   }
+  }
  }
  let next=now
  schedule.pending=[]
@@ -2577,6 +2591,49 @@ $('#sendLink').onclick=async()=>{
  catch{$('#copyLink input').value=url;$('#copyLink').showModal();$('#copyLink input').select()}
 }
 $('#copyLink button').onclick=()=>$('#copyLink').close()
+// Read further without moving a previously assigned post or advancing discovery.
+function olderBatch(limit=6,cachedOnly=!navigator.onLine){
+ if(lib||keyNow||!queue.length)return []
+ const now=Date.now()
+ const shown=new Set(queue)
+ const tail=assignedAt(queue.at(-1))||now
+ const eligible=i=>!shown.has(i)&&match(i)&&schedule.slots[i]>now&&
+  (Date.parse(times[i])||0)<=tail&&(!cachedOnly||ready(i))
+ const related=new Set(localSeeds().flatMap(i=>savedRows.get(i)?.[8]||[]))
+ const pool=schedule.pending.filter(eligible)
+ // A language just followed may not have been part of the previous plan.
+ if(pool.length<limit){
+  for(let i=0;i<data.length;i++){
+   if(!schedule.slots[i]&&!shown.has(i)&&match(i)&&(!cachedOnly||ready(i))&&(Date.parse(times[i])||0)<=tail)pool.push(i)
+  }
+ }
+ const picks=[]
+ while(pool.length&&picks.length<limit){
+  const last=source(picks.at(-1)??queue.at(-1)).author
+  const varied=i=>source(i).author!==last
+  const chosen=pool.find(i=>related.has(i)&&varied(i))??pool.find(varied)??pool[0]
+  picks.push(chosen)
+  pool.splice(pool.indexOf(chosen),1)
+ }
+ return picks
+}
+function hasMore(){
+ return !!rest?.length||!!olderBatch(1).length
+}
+function assignOlder(ids){
+ const now=Date.now()
+ // Keep scheduled delivery times even when a pending item is read early.
+ const dates=schedule.pending.map(i=>schedule.slots[i]).filter(t=>t>now)
+ let time=assignedAt(queue.at(-1))||now
+ for(const i of ids){
+  if(schedule.slots[i]<=now)continue
+  time=Math.max(Date.parse(times[i])||0,time-1000)
+  schedule.slots[i]=time
+ }
+ schedule.pending=schedule.pending.filter(i=>schedule.slots[i]>now)
+ schedule.pending.forEach((i,n)=>{schedule.slots[i]=dates[n]})
+ saveSchedule()
+}
 let rest=null,homeState=null
 async function append(animate=false){
  if(lib||keyNow||homeBusy)return
@@ -2592,27 +2649,29 @@ async function append(animate=false){
    syncSchedule()
    rest=orderedFeed(Date.now())
   }
-  rest=rest.filter(i=>match(i)&&!queue.includes(i))
-  batchIds=rest.slice(0,6)
+  rest=rest.filter(i=>match(i)&&!queue.includes(i)&&(navigator.onLine||ready(i)))
+  const older=!rest.length&&queue.length>0
+  batchIds=older?olderBatch():rest.slice(0,6)
   if(!batchIds.length){
    if(!mode&&!queue.length){rest=null;showRetry()}
    else more.hidden=true
    return
   }
-  if(!mode){
+  if(!mode||older){
    try{await fetchItems(batchIds)}catch{
     if(token!==requestIndex)return
-    batchIds=rest.filter(ready).slice(0,6)
+    batchIds=(older?olderBatch(6,true):rest).filter(ready).slice(0,6)
     if(!batchIds.length){showRetry();return}
     rest=rest.filter(ready)
    }
   }
   if(token!==requestIndex||lib||keyNow)return
   batchIds=batchIds.filter(i=>!queue.includes(i)&&match(i))
+  if(older)assignOlder(batchIds)
   clearRetry()
   queue.push(...batchIds);recent.push(...batchIds);turn+=batchIds.length
   rest=rest.filter(i=>!queue.includes(i))
-  more.hidden=!rest.length
+  more.hidden=!hasMore()
  }finally{
   if(token===requestIndex){homeBusy=false;more.removeAttribute('aria-busy')}
  }
@@ -2677,7 +2736,7 @@ function switchTo(view){
   disconnectCards();paintNav()
   ;({currentDay,turn,modes,queue,recent,rest}=homeState)
   feed.replaceChildren(...homeState.nodes);updatePostTimes()
-  more.hidden=rest?.length===0;$('#empty').hidden=true
+  more.hidden=!hasMore();$('#empty').hidden=true
   for(const el of feed.children){
    const id=+el.dataset.id
    if(el.classList.contains('pendingPost'))continue
@@ -2706,7 +2765,7 @@ function surprise(){
  cancelTap();window.scrollTo(0,0);resetHeader()
  feed.insertAdjacentHTML('afterbegin',card(id))
  feed.firstElementChild.classList.add('picked')
- queue.push(id);recent.push(id);observeCards()
+ queue.unshift(id);recent.push(id);observeCards()
  recent=recent.slice(-data.length)
  say('랜덤 한 편 · '+profileName(source(id).author))
 }
@@ -2764,18 +2823,24 @@ function syncFeedOrder(){
   if(el!==cursor)feed.insertBefore(el,cursor)
   cursor=el.nextElementSibling
  }
- more.hidden=!rest.length
+ more.hidden=!hasMore()
  $('#empty').hidden=!!queue.length
  clearRetry();observeCards();updatePostTimes()
 }
 async function refreshFeed(){
  if(lib||!feed.firstElementChild||homeBusy)return
+ if(!navigator.onLine){say('오프라인에서는 저장된 글을 읽을 수 있습니다.');return}
  const token=++requestIndex
  if(!following){
   advance()
   homeBusy=true
   turn=0
-  try{await prepareAssignments(token)}
+  try{
+   if(!await prepareAssignments(token)){
+    if(token===requestIndex)say('새 글을 불러오지 못했습니다.')
+    return
+   }
+  }
   finally{if(token===requestIndex)homeBusy=false}
   if(token!==requestIndex||lib||following||keyNow)return
  }
