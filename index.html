@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-Re1qX2Ls8Cb+KlGMSRpXeo8f/kUydccjk92nngXB4AE='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.39">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-D7sn3lcxzVJbKDhKesaHthV+h4ZZQLNR8jHRtu8c8ys='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.40">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -517,8 +517,6 @@ nav #following.changed:after{top:calc(50% - 15px);right:calc(50% - 15px);box-sha
 #postAddress{width:100%;font:16px var(--ui);margin-top:12px;border:0;background:#f3f5f8;padding:10px;border-radius:8px}
 @media(max-width:360px){.cardBtns>*{font-size:13px}#sendCard svg{display:none}}
 .sourceNotice{color:var(--muted);font-size:13px}
-.sourceNotice summary{cursor:pointer;width:fit-content;padding:6px 0}
-.sourceNotice small{display:block;line-height:1.6}
 .sourceNotice a{color:var(--accent);text-decoration:underline}
 #boot{margin:15vh auto;text-align:center}
 #boot button,.retryPost{color:var(--accent)}
@@ -1657,7 +1655,7 @@ async function loadVisible(){
    const post=temp.content.firstElementChild
    if(timeline.contains(el))post.querySelector('.by').innerHTML=postHeader(i,true)
    if(el.dataset.expanded)post.querySelector('.expand')?.setAttribute('aria-expanded','true')
-   if(el.dataset.shared)decorateShared(post,i)
+   if(el.dataset.shared)expandSharedPost(post)
    el.replaceWith(post);placeholderObserver.unobserve(el)
    if(!lib||timeline.contains(post)){tracked.add(post);tracker.observe(post)}
   }
@@ -2330,7 +2328,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.39'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.40'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -3808,18 +3806,10 @@ function openSharedPost(){
   observeCards()
  }else feed.prepend(el)
  el.dataset.shared='true'
- if(ready(i))decorateShared(el,i)
+ if(ready(i))expandSharedPost(el)
 }
-function decorateShared(el,i){
+function expandSharedPost(el){
  el.dataset.shared='true'
- const notice=sourceNotice(i)
- if(notice&&!tgc(i)){
-  const info=document.createElement('details')
-  info.className='sourceNotice'
-  info.innerHTML='<summary>이용 조건</summary><small></small><a href="https://github.com/imtseoul/missionalbible-lights#readme" target="_blank" rel="noopener">자료별 이용 조건</a>'
-  info.querySelector('small').textContent=notice
-  el.append(info)
- }
  const more=el.querySelector('.expand')
  if(more){
   more.setAttribute('aria-expanded','true')
