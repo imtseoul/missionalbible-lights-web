@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-U0u/BVtybNv8SATWXaFiTy7WpSlxZhugIb3uBUJqQ0g='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.16">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NIB66+i1AhSysGCE4n5zmCE2MiTjLQNNuEVUh6pBZm4='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.17">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2016,7 +2016,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.16'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.17'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -3020,9 +3020,20 @@ function drawVerses(ctx,groups,family,ink){
  for(const row of layout.rows)ctx.fillText(row.line,92+row.indent,top+row.height)
  return top+layout.height
 }
+const generalTitles=new Set(['『고백록』','『변증』','『직무론』','『이단 논박』','『성령에 관하여』','『기도에 관하여』','『말씀의 성육신에 관하여』'])
+function shareCredit(i){
+ const [t,pos]=data[i],{author,work}=source(i)
+ const ref=work+' '+pos
+ if(t!==1&&t!==2)return ref
+ const name=profileName(author)
+ if(work==='『'+name+'』')return ref
+ const ambiguous=generalTitles.has(work)||work.endsWith(' 주석』')||work.endsWith('에게 보낸 편지』')||work.endsWith('들에게 보낸 편지』')
+ const shared=index.get('w'+work)?.some(j=>source(j).author!==author)
+ return ambiguous||shared?name+' · '+ref:ref
+}
 function drawCard(i){
  const [t,pos,q]=data[i],{work}=source(i)
- const credit=work+' '+pos
+ const credit=shareCredit(i)
  const canvas=document.createElement('canvas')
  canvas.width=1080;canvas.height=1350
  const ctx=canvas.getContext('2d')
@@ -3115,7 +3126,8 @@ function sourceNotice(i){
 }
 function pngCredits(blob,i,credit){
  const info=sourceNotice(i)
- const notes=[profileName(source(i).author)+' · '+credit,postURL(i),'카드 디자인 © 2026 Missional Bible',info,source(i).url]
+ const byline=profileName(source(i).author)+' · '
+ const notes=[credit.startsWith(byline)?credit:byline+credit,postURL(i),'카드 디자인 © 2026 Missional Bible',info,source(i).url]
  if(info.includes('SBLGNT'))notes.push('Copyright 2010 by the Society of Biblical Literature and Logos Bible Software. https://github.com/Faithlife/SBLGNT')
  if(data[i][0]===5)notes.push('World English Bible (WEB) · https://ebible.org/engwebp/copyright.htm')
  if(info.includes('교부'))notes.push('https://patristics.missionalbible.org/rights.html')
