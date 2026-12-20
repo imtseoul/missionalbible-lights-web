@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-tnqEfKZWM9DE5L6cpvjaauhxSqiXuXgb2u+C7J+0NP0='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.11">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NzLTTS3fv09nBX0lOw66PqmQDAJWuuUxhnb1fVkj7qY='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.12">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -858,9 +858,11 @@ function paintTheme(mode){
  const color=dark?'#12151a':'#ffffff'
  for(const meta of document.querySelectorAll('meta[name="theme-color"]'))meta.content=color
  document.querySelector('meta[name="color-scheme"]').content=dark?'dark':'light'
- const manifest=document.querySelector('link[rel="manifest"]')
- const href=dark?'./dark.webmanifest?v=1':'./site.webmanifest?v=10'
- if(manifest.getAttribute('href')!==href)manifest.setAttribute('href',href)
+ syncInstallColor()
+}
+function syncInstallColor(){
+ const worker=navigator.serviceWorker?.controller
+ if(worker)worker.postMessage({type:'lights-theme',dark:document.documentElement.hasAttribute('data-dark')})
 }
 try{
  const id=JSON.parse(localStorage.getItem('lights-active-v1')||'""')
@@ -897,6 +899,8 @@ window.addEventListener('appinstalled',()=>{
 
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){
+ navigator.serviceWorker.addEventListener('controllerchange',syncInstallColor)
+ window.addEventListener('pageshow',syncInstallColor)
  navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{})
 }
 if(location.protocol==='file:')location.replace('https://lights.missionalbible.org/'+location.search+location.hash)
@@ -1983,7 +1987,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.11'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.12'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
