@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-kyqTTOxL6yrnzO1b5/r+USXIAoY3TaE3Fd/eEuvRqT8='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.20">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-EdmQfI9lRcy/+He6+GV4prr6IDPG4CvHTVc6xJhqyr4='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.21">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -159,6 +159,9 @@ SIL Open Font License 1.1, full text above. */
  :root{--ink:#191e27;--muted:#606977;--accent:#2057c9;--navy:#2f294c;--follow-blue:#146bad;--follow-text:var(--follow-blue);--nav-ink:var(--navy);--nav-soft:#eeedf4;--ui:"Lights Sans",-apple-system,"Apple SD Gothic Neo",sans-serif;--serif:"Lights Serif","Noto Serif KR","KoPub Batang_Pro","AppleMyungjo","Nanum Myeongjo",serif;scrollbar-color:#ced4dd white}
 body{margin:0;background:white;color:var(--ink);font:15px/1.5 var(--ui);letter-spacing:-.018em;word-break:keep-all}
 button,a{cursor:pointer;color:inherit;font:inherit;background:none;border:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0;min-height:44px;text-decoration:none}
+button,a,[role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,button svg,a svg{-webkit-user-select:none;user-select:none}
+:is(button,a,[role=button]):focus:not(:focus-visible){outline:none}
 button:hover,a:hover{color:var(--accent)}
 ::selection{background:#dae7fe}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -244,8 +247,23 @@ header:has(:focus-visible){transform:none}
 .read{position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .burst{position:absolute;display:grid;place-items:center;pointer-events:none;inset:0;animation:heart .62s ease-out both}
 .burst svg{height:76px;width:76px;color:white;fill:var(--navy);stroke-width:1;filter:drop-shadow(0 3px 8px #152e5524)}
-.like.pop svg{animation:pop .32s ease-out}
-@keyframes pop{45%{transform:scale(1.32)}}
+.actions .like{position:relative}
+@media(prefers-reduced-motion:no-preference){
+ .like.pop[aria-pressed=true] svg{transform-origin:center;animation:likeBeat .44s cubic-bezier(.25,.75,.35,1)}
+ .like.pop[aria-pressed=true]::after{content:"";position:absolute;inset:0;margin:auto;width:30px;height:30px;border:1.5px solid currentColor;border-radius:50%;pointer-events:none;animation:likeRipple .4s ease-out both}
+ @keyframes likeBeat{
+  0%,100%{transform:scale(1)}
+  12%{transform:scale(.82)}
+  38%{transform:scale(1.46)}
+  66%{transform:scale(.93)}
+  83%{transform:scale(1.07)}
+ }
+ @keyframes likeRipple{
+  0%,12%{opacity:0;transform:scale(.5)}
+  30%{opacity:.52}
+  100%{opacity:0;transform:scale(1.32)}
+ }
+}
 @keyframes heart{0%{transform:scale(.35);opacity:0}25%{transform:scale(1.14);opacity:1}45%,68%{transform:scale(1);opacity:1}100%{transform:translateY(-10px) scale(.9);opacity:0}}
 #pull{position:absolute;left:0;right:0;top:0;height:60px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--accent);transform:translateY(-100%);opacity:0;pointer-events:none}
 #pull svg{transform:rotate(90deg);transition:transform .15s}
@@ -266,7 +284,7 @@ main.returning{transition:transform .26s cubic-bezier(.2,.7,.2,1)}
 #more:focus-visible .moreText{display:inline}
 @media(prefers-reduced-motion:reduce){
 header,main.returning,#pull svg{transition:none}
-.like.pop svg,.fresh,.dots i{animation:none}
+.fresh,.dots i{animation:none}
 .burst,.arrived{display:none}
 }
 
@@ -2017,7 +2035,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.20'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.21'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2794,7 +2812,11 @@ main.addEventListener('touchmove',e=>{
 },{passive:false})
 main.addEventListener('touchend',()=>releasePull(true),{passive:true})
 main.addEventListener('touchcancel',()=>releasePull(),{passive:true})
+document.addEventListener('animationend',e=>{
+ if(e.animationName==='likeBeat')e.target.closest('.like')?.classList.remove('pop')
+})
 function popHeart(button){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
  button.classList.remove('pop')
  void button.offsetWidth
  button.classList.add('pop')
@@ -2807,7 +2829,10 @@ function likeAction(article,onlyAdd=false){
   record('like',i,add)
   try{localStorage.setItem(likeKey,JSON.stringify(likes))}catch{say('좋아요는 이 화면에서만 유지됩니다')}
   if(lib&&!keyNow&&!add){article.remove();if(!feed.children.length)render();return}
-  document.querySelectorAll('article[data-id="'+i+'"] .like').forEach(el=>el.setAttribute('aria-pressed',add))
+  document.querySelectorAll('article[data-id="'+i+'"] .like').forEach(el=>{
+   if(!add)el.classList.remove('pop')
+   el.setAttribute('aria-pressed',add)
+  })
  }
  if(!add&&keyNow&&pageTab==='liked'){renderTimeline(shown);return}
  if(add||onlyAdd)popHeart(article.querySelector('.like'))
