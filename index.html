@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-8FGwEzG2NNomcTYnZ1aqSco5B81taL6NuS22D8k/iBU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.9">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-SfW48QMIbc44h9VO6lktk9xpD2LX1rPXfr7pFd7c+M8='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.10">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -734,7 +734,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
  </div>
  <div class="pane" data-page="theme" data-title="화면 모드" hidden>
   <div class="themeList" data-pref="theme" role="group" aria-label="화면 모드"></div>
-  <p>기기 설정을 선택하면 기기의 밝은 화면과 어두운 화면 설정을 따릅니다.</p>
+  <p>기본값은 기기 설정입니다. 기기의 화면 모드가 바뀌면 lights도 따라 바뀝니다.</p>
  </div>
  <div class="pane" data-page="feed" data-title="피드 추천" hidden>
   <label class="switchLine">좋아요와 읽기 기록 반영<input type="checkbox" role="switch" data-pref="personalize"></label>
@@ -847,7 +847,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
 <script>
 const darkQuery=matchMedia('(prefers-color-scheme: dark)')
 function paintTheme(mode){
- const dark=mode==='dark'||(mode==='system'&&darkQuery.matches)
+ const dark=mode==='dark'||(mode!=='light'&&darkQuery.matches)
  document.documentElement.toggleAttribute('data-dark',dark)
  document.querySelector('meta[name="theme-color"]').content=dark?'#12151a':'#ffffff'
 }
@@ -855,7 +855,7 @@ try{
  const id=JSON.parse(localStorage.getItem('lights-active-v1')||'""')
  const key=(id?'lights:'+id+':':'')+'lights-preferences-v1'
  paintTheme(JSON.parse(localStorage.getItem(key)||'{}').theme)
-}catch{}
+}catch{paintTheme('system')}
 let installEvent,installed=false
 const installRow=document.getElementById('installRow')
 const installHint=document.getElementById('installHint')
@@ -1016,12 +1016,12 @@ const prefsKey=personal('lights-preferences-v1')
 const choices={
  size:{small:'작게',normal:'기본',large:'크게',largest:'아주 크게'},
  space:{compact:'좁게',normal:'기본',loose:'넓게'},
- theme:{light:'밝은 화면',dark:'어두운 화면',system:'기기 설정'},
+ theme:{system:'기기 설정',light:'밝은 화면',dark:'어두운 화면'},
  mix:{familiar:'팔로우 위주',balanced:'균형 있게',discover:'다른 계정'}
 }
 function preferences(raw){
  const v=raw&&typeof raw==='object'?raw:{}
- const result={size:'normal',space:'normal',theme:'light',mix:'balanced',consent:1,track:v.consent===1&&v.track===true,personalize:v.consent===1&&v.personalize===true,stats:v.consent===1&&v.stats===true,since:0}
+ const result={size:'normal',space:'normal',theme:'system',mix:'balanced',consent:1,track:v.consent===1&&v.track===true,personalize:v.consent===1&&v.personalize===true,stats:v.consent===1&&v.stats===true,since:0}
  for(const k of Object.keys(choices))if(typeof v[k]==='string'&&Object.hasOwn(choices[k],v[k]))result[k]=v[k]
  if(Number.isSafeInteger(v.since)&&v.since>0&&v.since<=Date.now())result.since=v.since
  return result
@@ -1972,7 +1972,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.9'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.10'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
