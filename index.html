@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-cJ5RZlFhRyqPfrWHgwPk/rRYbMoSpQ8ZrQ5RhECNbwQ='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.34">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-jrTcNU3iHfFvy3scWCzLrqz7ZNy3jfdxmD2Q3qwZoG8='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.35">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1095,14 +1095,14 @@ const profileScenes=[
  '<rect width="800" height="260" fill="#eae1c8"/><circle cx="332" cy="78" r="41" fill="#fff7db"/><path fill="#a99fc4" d="M0 0H252Q136 53 136 167V260H0ZM800 0H654Q440 0 440 202V260H800Z"/><path fill="#655b8d" d="M564 260V170Q564 4 733 4V260ZM0 45Q118 66 118 210V260H0Z"/><path fill="#3e385f" d="M800 50Q661 56 661 192V260H800ZM225 260Q386 257 452 169Q525 95 640 99Q508 142 503 260Z"/>'
  ]
 const reflected=new Set([
- '요셉','마리아','모세','천사','누가','아이의 아버지','아굴',
+ '요셉','마리아','모세','누가','마가','아굴',
  '오리게네스','이레네우스','아테나고라스','폴리카르포스','나지안조스의 그레고리오스',
  '키프리아누스','카이사레아의 바실리오스','칼 트루먼','G. K. 체스터턴','아브라함 카이퍼',
  '웨스트민스터 신학자 회의','매튜 배럿','폴 윌리엄슨','토머스 슈라이너','돈 카슨','J. 그레셤 메이천'
 ])
 function avatarHue(name){
 const fixed={
- '니케아 공의회':64,'세례 요한':77,'요셉':17,'오리게네스':26,
+ '니케아 공의회':64,'세례 요한':77,'마가':272,'요셉':17,'오리게네스':26,
  '요한 크리소스토모스':203,'테르툴리아누스':314,
  'G. K. 체스터턴':76,'토머스 슈라이너':217,'J. 그레셤 메이천':268,
  '조지 휫필드':275,'작센 선제후 등 독일 루터파 제후와 도시들':253,
@@ -1128,6 +1128,8 @@ function cover(t,i,k){
 }
 function artFor(t,i,k){return portrait(t,i,k,true)}
 function displayAuthor(name){
+ if(name==='아이의 아버지')return '마가'
+ if(name==='천사')return '누가'
  if(name==='창세기 기록자')return '모세'
  if(name==='요한복음 기록자'||name==='요한일서 기록자')return '사도 요한'
  if(name==='로마의 클레멘스 (전승상 귀속)')return '로마의 클레멘스(전승)'
@@ -1241,7 +1243,7 @@ try{
  const raw=JSON.parse(localStorage.getItem(followKey))
  if(Array.isArray(raw)){
   follows=new Set(raw.filter(k=>typeof k==='string').map(channelKey))
-  if(raw.includes('a창세기 기록자'))localStorage.setItem(followKey,JSON.stringify([...follows]))
+  if(raw.some(k=>typeof k==='string'&&channelKey(k)!==k))localStorage.setItem(followKey,JSON.stringify([...follows]))
  }
 }catch{}
 const isStudy=i=>data[i][0]>=3
@@ -1915,11 +1917,6 @@ const profiles={
   "갈릴리 나사렛에서 요셉과 약혼한 마리아는 천사 가브리엘에게서 예수님을 낳으리라는 소식을 들었습니다. 유대 산지에 사는 친척 엘리사벳을 찾아가 환대를 받자 하나님께 찬양을 드렸습니다.",
   "누가복음 1장의 마리아의 찬가"
  ],
- "천사": [
-  "신약성경 · 목자들에게 나타난 주의 천사",
-  "예수님이 태어나신 밤, 베들레헴 근처 들판에서 양 떼를 지키던 목자들에게 나타났습니다. 두려워하는 목자들에게 구원자의 탄생을 알리고, 포대기에 싸여 구유에 누운 아기를 찾으라고 했습니다.",
-  "누가복음 2장에서 목자들에게 알린 기쁜 소식"
- ],
  "사도 요한": [
   "신약성경 · 열두 사도 중 한 사람",
   "세베대의 아들이자 야고보의 형제입니다. 갈릴리에서 그물을 손질하다가 예수님의 부르심을 받아 아버지와 배를 뒤로하고 따랐습니다. 사도행전에서는 베드로와 함께 예루살렘과 사마리아에서 복음을 전합니다. 교회 전승은 그를 요한복음과 요한서신의 저자로 기억합니다.",
@@ -1960,15 +1957,15 @@ const profiles={
   "아모스의 아들 이사야는 웃시야 왕이 죽던 해에 성전에서 하나님의 부르심을 받았습니다. 아시리아가 세력을 넓히던 시기에 유다의 왕과 백성에게 하나님을 의지하라고 촉구했고, 약한 이들의 호소를 외면하는 지도자들을 꾸짖었습니다.",
   "이사야서 40장의 위로와 55장의 초대"
  ],
- "아이의 아버지": [
-  "신약성경 · 마가복음의 인물",
-  "어릴 때부터 발작을 일으켜 불이나 물에 빠져 목숨을 잃을 뻔한 아들을 데리고 예수님을 찾아왔습니다. 제자들이 아이를 돕지 못하자 예수님께 자신들을 불쌍히 여겨 달라고 간청했습니다.",
-  "마가복음 9장에서 자신의 믿음이 부족하다고 고백하며 드린 간청"
+ "마가": [
+  "신약성경 · 복음서 저자",
+  "사도행전은 마가라고도 불린 요한이 바나바와 함께 키프로스로 떠났다고 기록합니다. 초기 교회의 전승에 따르면 마가는 베드로의 통역자로서 예수님이 하신 말씀과 행적을 기록했습니다.",
+  "마가복음 9장에서 한 아버지가 예수님께 드린 간청"
  ],
  "누가": [
   "신약성경 · 의사이자 바울의 동역자",
   "바울은 골로새서에서 누가를 사랑하는 의사라고 부릅니다. 교회 전승에 따르면 누가는 데오빌로에게 두 권의 글을 보냈습니다. 누가복음에는 예수님의 생애를, 사도행전에는 제자들이 예루살렘에서 로마까지 복음을 전한 과정을 기록했습니다.",
-  "사도행전 2장에 나오는 예루살렘 교회의 일상"
+  "누가복음 2장에서 목자들이 들은 소식과 사도행전 2장과 4장에 나오는 예루살렘 교회의 일상"
  ],
  "야고보": [
   "신약성경 · 예루살렘 교회의 지도자",
@@ -2285,7 +2282,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.34'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.35'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
