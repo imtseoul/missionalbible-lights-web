@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-a/qLdUuKVog4a4tbJXGg3AQw7Sfnr0wlCyebcSrmsDM='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.38">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-Re1qX2Ls8Cb+KlGMSRpXeo8f/kUydccjk92nngXB4AE='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.39">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1003,6 +1003,8 @@ const data=catalog.map.map(code=>{
  if(!Number.isInteger(t)||t<0||t>5||!safeString(author)||!safeString(work))throw new Error('catalog')
  return [t,'',null,'',work,'',author]
 })
+// Older offline catalogs predate the first editorial exclusions.
+const unlisted=new Set(catalog.unlisted??[49,50,52])
 const todayPost=catalog.today
 const times=data.map((_,i)=>Number.isFinite(catalog.released?.[i])?new Date(catalog.released[i]).toISOString():undefined),tags=[]
 const savedRows=new Map()
@@ -1296,6 +1298,7 @@ const keys=i=>{
 }
 const index=new Map()
 data.forEach((r,i)=>{
+ if(unlisted.has(i))return
  for(const k of keys(i)){
   if(!index.has(k))index.set(k,[])
   index.get(k).push(i)
@@ -1507,13 +1510,13 @@ let lastSeries=-1
 function localSeeds(){
  if(!prefs.personalize&&!(prefs.track&&prefs.readRecommend))return []
  const afterReset=prefs.since?new Set(records.filter(r=>r.action==='like'&&r.added&&r.at>prefs.since).map(r=>r.key)):null
- const liked=prefs.personalize?likes.filter(i=>!afterReset||afterReset.has(i)):[]
- const read=prefs.track&&prefs.readRecommend?Object.entries(historyLog).filter(([id,h])=>h?.at>prefs.since&&h.value>=.8&&data[id]).sort((a,b)=>b[1].at-a[1].at).map(([id])=>Number(id)):[]
+ const liked=prefs.personalize?likes.filter(i=>!unlisted.has(i)&&(!afterReset||afterReset.has(i))):[]
+ const read=prefs.track&&prefs.readRecommend?Object.entries(historyLog).filter(([id,h])=>h?.at>prefs.since&&h.value>=.8&&data[id]&&!unlisted.has(+id)).sort((a,b)=>b[1].at-a[1].at).map(([id])=>Number(id)):[]
  return [...new Set([...liked.slice(0,6),...read.slice(0,4)])]
 }
 function arrange(res,request,delivered,recent,turn){
  const seeds=localSeeds()
- const neighbors=[...new Set(seeds.flatMap(i=>savedRows.get(i)?.[8]||[]))].filter(i=>Number.isInteger(i)&&data[i]&&!seeds.includes(i))
+ const neighbors=[...new Set(seeds.flatMap(i=>savedRows.get(i)?.[8]||[]))].filter(i=>Number.isInteger(i)&&data[i]&&!unlisted.has(i)&&!seeds.includes(i))
  const names=[...new Set(res.speakers.map(displayAuthor))]
  const start=new Set(known)
  const preferred=neighbors.filter(i=>!isStudy(i)).map(i=>source(i).author)
@@ -1531,7 +1534,7 @@ function arrange(res,request,delivered,recent,turn){
  }else if(!known.size||start.size<5){
   for(const a of names)start.add(a)
  }
- const allowed=i=>data[i]&&(subscribed(i)||(!isStudy(i)&&start.has(source(i).author)))
+ const allowed=i=>data[i]&&!unlisted.has(i)&&(subscribed(i)||(!isStudy(i)&&start.has(source(i).author)))
  const available=i=>!delivered.has(i)&&allowed(i)
  const pool=shuffled(data.map((_,i)=>i).filter(available))
  const baseline=res.items.map(r=>r[0]).filter(available)
@@ -1724,6 +1727,7 @@ window.addEventListener('scroll',checkDay,{passive:true})
 setInterval(checkDay,60000)
 function match(i){
  if(lib)return true
+ if(unlisted.has(i))return false
  if(following)return subscribed(i)&&(!scope||keys(i).includes(scope))
  if(isStudy(i))return subscribed(i)||previewLanguage('a'+source(i).author)
  return discovered(i)
@@ -2326,7 +2330,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.38'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.39'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2582,7 +2586,7 @@ const scheduleKey=personal('lights-feed-clock-v1')
 function parseSchedule(raw){
  const slots={},pending=new Set()
  for(const [id,at] of Object.entries(raw?.slots||{})){
-  if(String(+id)===id&&Number.isSafeInteger(+id)&&data[+id]&&Number.isSafeInteger(at)&&at>0&&at<=Date.now()+366*864e5)slots[id]=at
+  if(String(+id)===id&&Number.isSafeInteger(+id)&&data[+id]&&!unlisted.has(+id)&&Number.isSafeInteger(at)&&at>0&&at<=Date.now()+366*864e5)slots[id]=at
  }
  if(Array.isArray(raw?.pending))for(const i of raw.pending)if(Number.isInteger(i)&&slots[i])pending.add(i)
  const ties={}
@@ -2893,7 +2897,10 @@ async function renderTimeline(count=8){
  disconnectCards()
  const ticket=++searchEpoch
  for(const button of tabsRow.querySelectorAll('[data-pane]'))button.setAttribute('aria-pressed',button.dataset.pane===pageTab)
- const ids=channelPosts(keyNow)
+ const ids=channelPosts(keyNow).slice()
+ if(pageTab==='liked'&&keyNow.startsWith('a')){
+  for(const i of likes)if(unlisted.has(i)&&data[i]&&keyNow==='a'+source(i).author)ids.push(i)
+ }
  const query=$('#query').value.trim().toLowerCase()
  let filter=null
  if(query){
