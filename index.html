@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-22J/eodsHyAlkdX3ylZlB8+R05ZMLSQMQgK+U1bVCXw='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.41">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-7XYVyCydgr3EUxurylvzT0vN4H7ibBBO/0yo4t240eY='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.42">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -407,8 +407,6 @@ section:empty{display:none}
 #bio:has(+ #writings:not([hidden])){margin-bottom:0}
 #bio{word-break:keep-all;overflow-wrap:anywhere;line-height:1.65;margin:12px 0 18px;color:#343f50;font-size:16px}
 #subline{color:var(--muted);font-size:14px}
-#workPicker{margin:-8px 0 16px;max-width:100%;font:inherit;font-size:14px;background:var(--paper);color:var(--nav-ink);border:0;padding:6px 0}
-#ptabs [hidden],#workPicker[hidden]{display:none}
 #ptabs{display:flex;align-items:center;gap:24px;border-bottom:1px solid #eef0f4;margin-bottom:24px}
 #ptabs button{font-size:15px;font-weight:600;position:relative;color:var(--muted);min-height:50px}
 #ptabs [aria-pressed=true]{color:var(--nav-ink)}
@@ -459,6 +457,8 @@ nav{gap:23px}
 .byline small{display:flex;align-items:baseline;gap:5px;font:450 13px/1.45 var(--ui);letter-spacing:-.01em;color:#656c76;margin:0}
 .byline .date{font-weight:550;white-space:nowrap;font-variant-numeric:tabular-nums}
 .byline .ref{overflow-wrap:anywhere}
+.byline a.projectRef{color:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+.byline a.projectRef:is(:hover,:focus-visible){color:var(--accent)}
 .byline .sep{font-weight:600}
 #timeline .by,article .by{margin-bottom:13px}
 #journal{height:min(690px,88dvh);padding-top:0;overscroll-behavior:contain}
@@ -691,8 +691,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
 <div id="identity"></div>
 <h1 id="authorName"></h1>
 <div id="subline"></div><p id="bio"></p><p id="writings"><strong>주요 글</strong> <span></span></p>
-<div id="ptabs"><button data-pane="posts">게시물</button><button data-pane="reading" hidden>이 글부터</button><button data-pane="liked">내 좋아요</button><button id="findPost" aria-label="게시물 검색"></button></div>
-<select id="workPicker" aria-label="작품 선택" hidden></select>
+<div id="ptabs"><button data-pane="posts">게시물</button><button data-pane="liked">내 좋아요</button><button id="findPost" aria-label="게시물 검색"></button></div>
 <form id="profileSearch" role="search"><input type="search" id="query" hidden enterkeyhint="search" placeholder="검색어를 입력하고 검색을 누르세요" aria-label="본문 또는 출처 검색"><button type="submit">검색</button></form>
 <section id="timeline"></section>
 <button id="profileMore">더 읽기</button>
@@ -1088,8 +1087,11 @@ const eraByAuthor=new Map(Object.entries({
 }))
 function topicOf(i){return eraByAuthor.get(data[i][6])??data[i][0]}
 function tgc(i){return topicOf(i)===5&&data[i][5].startsWith('https://www.thegospelcoalition.org/essay/')}
-function postReference(i,work,pos){
+function postReference(i,work,pos,detail){
  const title=(work+' '+pos).trim()
+ if(detail&&/^https:\/\/(patristics|confessions)\.missionalbible\.org\/releases\/[a-zA-Z0-9._/-]+#p-[a-zA-Z0-9._-]+$/.test(data[i][5])){
+  return '<a class="ref projectRef" href="'+data[i][5]+'" target="_blank" rel="noopener noreferrer">'+title+'</a>'
+ }
  if(!tgc(i))return '<span class="ref">'+title+'</span>'
  const href=encodeURI(data[i][5]).replaceAll("'",'%27')
  return '<details class="essayRef"><summary class="ref" aria-label="'+title+' 출처와 이용 조건">'+title+'</summary>'+
@@ -2331,7 +2333,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.41'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.42'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2797,9 +2799,8 @@ function postHeader(i,inProfile=false){
  const name=cover(t,i)+'<b>'+profileName(author)+'</b>'
  const who=inProfile&&keyNow==='a'+author?'<span class="source">'+name+'</span>':'<button class="source" aria-label="'+profileName(author)+' 프로필">'+name+'</button>'
  const follow=inProfile?'':'<span class="spacer" aria-hidden="true">·</span>'+followBtn('a'+author)
- return '<div class="byline"><div class="authorLine">'+who+follow+'</div><small>'+published(i)+'<span class="sep" aria-hidden="true">·</span>'+postReference(i,work,pos)+'</small></div>'
+ return '<div class="byline"><div class="authorLine">'+who+follow+'</div><small>'+published(i)+'<span class="sep" aria-hidden="true">·</span>'+postReference(i,work,pos,inProfile||Number(params.get('post'))===i+1)+'</small></div>'
 }
-const workPicker=$('#workPicker')
 const profileOnly=new Set(catalog.profileOnly||[])
 const readingRank=new Map((catalog.profileOrder||[]).map((id,n)=>[id,n]))
 function inOrder(k){
@@ -2808,11 +2809,9 @@ function inOrder(k){
  for(const [id,a] of Object.entries(catalog.alongside||{}))if('a'+a===k&&data[id])ids.add(+id)
  return [...ids].sort((a,b)=>(readingRank.get(a)??a)-(readingRank.get(b)??b))
 }
-let readingIds=[]
-workPicker.onchange=()=>renderTimeline()
 function savePage(){
  if(!keyNow)return
- returnPages.set(entryNo,{work:workPicker.value,tab:pageTab,query:$('#query').value,search:!$('#query').hidden,y:scrollY,shown,expanded:[...timeline.querySelectorAll('.expand[aria-expanded=true]')].map(b=>b.closest('article').dataset.id)})
+ returnPages.set(entryNo,{tab:pageTab,query:$('#query').value,search:!$('#query').hidden,y:scrollY,shown,expanded:[...timeline.querySelectorAll('.expand[aria-expanded=true]')].map(b=>b.closest('article').dataset.id)})
 }
 function showAuthor(i,k='a'+source(i).author){
  if(!prefixes[k[0]]||!index.has(k)||k===keyNow)return
@@ -2876,16 +2875,7 @@ function navigate(k,id){
  title.textContent=titles.length>1&&profiles[author]?.[2]===titles[0]?titles.join(' · '):works
  $('#writings span').replaceChildren(title)
  const saved=returnPages.get(id)
- const ordered=byAuthor?inOrder(k):[]
- const from=history.state?.from
- readingIds=ordered.includes(from)?ordered.slice(ordered.indexOf(from)).filter(j=>source(j).work===source(from).work):[]
- const canRead=readingIds.length>1
- tabsRow.querySelector('[data-pane="reading"]').hidden=!canRead
- pageTab=saved?.tab||(canRead?'reading':'posts')
- if(pageTab==='reading'&&!canRead)pageTab='posts'
- const worksHere=[...new Set(ordered.map(j=>source(j).work))]
- workPicker.replaceChildren(new Option('전체 작품',''),...worksHere.map(w=>new Option(w,w)))
- if(worksHere.includes(saved?.work))workPicker.value=saved.work
+ pageTab=saved?.tab||'posts'
  $('#query').value=saved?.query||''
  $('#query').hidden=!saved?.search
  $('#findPost').setAttribute('aria-pressed',!!saved?.search)
@@ -2918,8 +2908,7 @@ async function renderTimeline(count=8){
  disconnectCards()
  const ticket=++searchEpoch
  for(const button of tabsRow.querySelectorAll('[data-pane]'))button.setAttribute('aria-pressed',button.dataset.pane===pageTab)
- workPicker.hidden=pageTab!=='posts'||workPicker.options.length<3
- const ids=pageTab==='reading'?readingIds:keyNow.startsWith('a')?inOrder(keyNow):channelPosts(keyNow).slice()
+ const ids=keyNow.startsWith('a')?inOrder(keyNow):channelPosts(keyNow).slice()
  if(pageTab==='liked'&&keyNow.startsWith('a')){
   for(const i of likes)if(unlisted.has(i)&&!ids.includes(i)&&data[i]&&keyNow==='a'+source(i).author)ids.push(i)
  }
@@ -2935,7 +2924,12 @@ async function renderTimeline(count=8){
   }
   if(ticket!==searchEpoch||!keyNow)return
  }
- results=ids.filter(i=>(pageTab!=='liked'||likes.includes(i))&&(!filter||filter.has(i))&&(workPicker.hidden||!workPicker.value||source(i).work===workPicker.value))
+ results=ids.filter(i=>(pageTab!=='liked'||likes.includes(i))&&(!filter||filter.has(i)))
+ // Enter at the selected passage, then wrap once to earlier posts.
+ if(keyNow.startsWith('a')&&pageTab==='posts'&&!query){
+  const start=results.indexOf(history.state?.from)
+  if(start>0)results=results.slice(start).concat(results.slice(0,start))
+ }
  if(!keyNow.startsWith('a'))results.sort((a,b)=>(b>=900?b:0)-(a>=900?a:0))
  shown=0
  timeline.replaceChildren()
@@ -3442,7 +3436,7 @@ function remeasure(){fontPass++;fitAll(feed);fitAll(timeline)}
 document.fonts.ready.then(remeasure)
 document.fonts.addEventListener('loadingdone',remeasure)
 feed.onclick=timeline.onclick=e=>{
- if(e.target.closest('.netLink,.essayRef')){cancelTap();return}
+ if(e.target.closest('.netLink,.essayRef,.projectRef')){cancelTap();return}
  const b=e.target.closest('button,.read,.excerpt,.passageTitle')
  if(!b)return
  const article=b.closest('article'),i=+article.dataset.id
