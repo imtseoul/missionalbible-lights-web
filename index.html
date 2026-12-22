@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-GTecmWl9C/PavJzjgG3Z8vZvLN3AfNIoIkOG9MuAEnY='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.45">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-xHM2xZ03W0f9nAfxQ0KiyeN3FP3hGWtD9LdwO8NPRpg='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.46">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2341,7 +2341,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.45'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.46'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2604,7 +2604,7 @@ function parseSchedule(raw){
  for(const [id,value] of Object.entries(raw?.ties||{})){
   if(Object.hasOwn(slots,id)&&Number.isFinite(value)&&value>=0&&value<data.length)ties[id]=value
  }
- return {slots,pending:[...pending],ties,mixed:raw?.mixed===true}
+ return {slots,pending:[...pending],ties,balanced:raw?.balanced===true,mixed:raw?.mixed===true}
 }
 let schedule=parseSchedule(readStore(scheduleKey,null))
 function syncSchedule(){
@@ -2696,20 +2696,42 @@ function planFeed(ranked,now,refresh=false){
  }else{
   const daily=ranked.includes(todayPost)&&!future.includes(todayPost)
   if(daily)slots[todayPost]=now
-  if(refresh){
-   // Keep the first two slots for newly discovered accounts.
-   const offer=previews.length&&!orderedFeed(now,false).slice(0,7).some(isStudy)&&!ranked.slice(0,4).some(isStudy)
-   if(offer)ranked.splice(2,0,previews.shift())
-   const count=Math.max((daily?1:0)+(offer?3:2),2+Math.floor(Math.random()*3))
-   let offset=daily?1:0
-   for(const i of ranked){
-    if(slots[i])continue
-    slots[i]=now-offset++
-    if(offset>=count)break
+  const past=orderedFeed(now)
+  const sparse=past.length>=6&&past.slice(0,6).filter(koreanScripture).length<4
+  if(refresh||(!schedule.balanced&&sparse)){
+   const candidates=ranked.filter(i=>!slots[i])
+   // Keep both discovery picks, interleaving them with Scripture on Home.
+   const priority=refresh?candidates.splice(0,2):[]
+   const selected=daily?[todayPost]:[]
+   const lastAuthor=()=>selected.length?source(selected.at(-1)).author:null
+   function take(scripture){
+    const varied=i=>source(i).author!==lastAuthor()
+    const matches=i=>koreanScripture(i)===scripture
+    let at=candidates.findIndex(i=>matches(i)&&varied(i))
+    if(at<0)at=candidates.findIndex(matches)
+    if(at<0)at=candidates.findIndex(varied)
+    if(at<0)at=0
+    return candidates.splice(at,1)[0]
    }
+   const languages=previews.length&&!past.slice(0,12).some(isStudy)&&!priority.some(isStudy)
+   const extras=priority.filter(i=>!koreanScripture(i))
+   const verses=priority.filter(koreanScripture)
+   if(languages&&extras.length<2)extras.push(previews.shift())
+   const firstBreak=daily||Math.random()<.5?2:1
+   const secondBreak=Math.random()<.5?6:5
+   while(selected.length<8&&(candidates.length||verses.length||extras.length)){
+    const accent=selected.length===firstBreak||selected.length===secondBreak
+    const next=accent?(extras.shift()??take(false)):(verses.shift()??take(true))
+    const id=next??verses.shift()??extras.shift()
+    if(id===undefined)break
+    selected.push(id)
+   }
+   if(languages&&!selected.some(isStudy)&&previews.length)selected.push(previews.shift())
+   for(const [n,i] of selected.entries())slots[i]=now-n
   }
  }
  if(!initial&&!schedule.mixed)mixExisting(ranked.filter(i=>!slots[i]),now)
+ if(navigator.onLine)schedule.balanced=true
  schedule.mixed=true
  // Spread remaining previews through future recommendations and older pages.
  let gap=5+Math.floor(Math.random()*5)
