@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-7XYVyCydgr3EUxurylvzT0vN4H7ibBBO/0yo4t240eY='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.42">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-uWTDJCTkgCPcv6YPLkqUMBsdsyawoqyrpQGXps9CBio='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.43">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1517,6 +1517,7 @@ function localSeeds(){
  const read=prefs.track&&prefs.readRecommend?Object.entries(historyLog).filter(([id,h])=>h?.at>prefs.since&&h.value>=.8&&data[id]&&!unlisted.has(+id)).sort((a,b)=>b[1].at-a[1].at).map(([id])=>Number(id)):[]
  return [...new Set([...liked.slice(0,6),...read.slice(0,4)])]
 }
+const koreanScripture=i=>data[i][0]===0
 function arrange(res,request,delivered,recent,turn){
  const seeds=localSeeds()
  const neighbors=[...new Set(seeds.flatMap(i=>savedRows.get(i)?.[8]||[]))].filter(i=>Number.isInteger(i)&&data[i]&&!unlisted.has(i)&&!seeds.includes(i))
@@ -1564,6 +1565,9 @@ function arrange(res,request,delivered,recent,turn){
    break
   }
  }
+ // The opening six can include a language preview. Reserve room for it.
+ const opening=request.first&&studyKeys.some(previewLanguage)
+ const target=opening?4:4+Number(Math.random()<.7)
  for(let slot=batch.length;slot<6;slot++){
   const order=
    related.length&&(slot===2||slot===4)?related:
@@ -1572,8 +1576,13 @@ function arrange(res,request,delivered,recent,turn){
   const choices=[...order,...baseline,...pool].filter(i=>!delivered.has(i))
   const last=batch.at(-1)??recent.at(-1)
   const different=i=>last===undefined||source(i).author!==source(last).author
-  const candidate=order.find(i=>available(i)&&different(i)&&!recent.slice(-8).includes(i))
-  add(candidate??choices.find(i=>different(i)&&!recent.slice(-8).includes(i))??choices[0])
+  const need=target-batch.filter(koreanScripture).length
+  const left=(opening?5:6)-slot
+  const preferBible=left>0&&(need>=left||Math.random()<need/left)
+  const fresh=i=>different(i)&&!recent.slice(-8).includes(i)
+  const candidate=choices.find(i=>fresh(i)&&(preferBible?koreanScripture(i):!koreanScripture(i)))
+   ??choices.find(fresh)
+  add(candidate??choices[0])
  }
  return {batch,speakers:[...start]}
 }
@@ -2333,7 +2342,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.42'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.43'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -3011,7 +3020,11 @@ function olderBatch(limit=6,cachedOnly=!navigator.onLine){
   const last=source(picks.at(-1)??queue.at(-1)).author
   const recentStudy=!following&&queue.slice(-5).concat(picks).slice(-5).some(isStudy)
   const varied=i=>!recentAuthors.has(source(i).author)&&(!recentStudy||!isStudy(i)||subscribed(i))
-  const chosen=pool.find(i=>related.has(i)&&varied(i))??pool.find(varied)
+  const recentIds=queue.slice(-5).concat(picks).slice(-5)
+  const short=!following&&recentIds.filter(koreanScripture).length<4
+  const preferred=pool.find(i=>related.has(i)&&varied(i))??pool.find(varied)
+  const chosen=(short&&preferred!==undefined&&!isStudy(preferred)
+   ?pool.find(i=>koreanScripture(i)&&varied(i)):undefined)??preferred
    ??pool.find(i=>source(i).author!==last&&(!recentStudy||!isStudy(i)))??pool[0]
   picks.push(chosen)
   pool.splice(pool.indexOf(chosen),1)
