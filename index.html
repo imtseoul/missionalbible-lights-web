@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-xHM2xZ03W0f9nAfxQ0KiyeN3FP3hGWtD9LdwO8NPRpg='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.46">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-WK5l+9QVpt/G6Mh6smyijm1HUT+VdgSASfUDnRoqaFU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.47">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -782,7 +782,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <label class="switchLine">읽기 기록 저장<input type="checkbox" role="switch" data-pref="track" aria-describedby="trackHelp"></label>
   <p id="trackHelp">켜면 글 번호와 읽은 시각, 화면에 머문 시간에 따른 점수를 이 브라우저에 저장합니다. 직접 지우거나 브라우저가 데이터를 지울 때까지 보관합니다. 추천 반영은 따로 선택할 수 있습니다.</p>
   <label class="switchLine" id="readChoice" hidden>읽기 기록 반영<input type="checkbox" role="switch" data-pref="readRecommend" aria-describedby="readHelp"></label>
-  <p id="readHelp" hidden>저장된 기록에서 오래 읽은 글을 골라 추천에 반영합니다. 끄면 기록만 저장합니다.</p>
+  <p id="readHelp" hidden>읽은 글은 홈 추천에서 제외하고 오래 읽은 글과 관련된 글을 추천합니다. 끄면 저장된 기록을 추천에 쓰지 않습니다.</p>
   <fieldset><legend>홈에 더 자주 볼 글</legend><div class="choices" data-pref="mix"></div></fieldset>
   <p>변경한 설정은 새 글을 추천할 때부터 적용됩니다.</p>
   <button class="prefLink" data-confirm="reset">추천 초기화</button>
@@ -867,7 +867,7 @@ dialog[aria-labelledby="title"][open]{animation:none}
   <p>기록은 사이트 주소와 브라우저별로 저장됩니다. 기기나 주소가 바뀌면 이전 브라우저에서 백업한 파일을 새 주소의 ‘설정 → 백업 및 복원’에서 가져오세요.</p>
   <button class="prefRow" data-go="files" data-symbol="files">백업 및 복원</button>
   <h3>본문과 출처</h3>
-  <p>한국어 성경은 히브리어와 헬라어 본문을 AI로 번역한 글입니다. 프로필의 이름은 본문 화자나 전통적인 저자 표기를 따릅니다. 추천을 바탕으로 내 피드에 글을 배정합니다. 홈과 팔로잉에는 가장 최근에 배정된 글부터 표시합니다. 글 옆의 시간은 배정된 뒤 얼마나 지났는지 나타냅니다. 처음에는 최근 하루 안에서 글마다 배정 시각을 정합니다. 이후에는 앱을 닫아 두어도 개인별 일정에 따라 글이 쌓입니다. 아직 내 피드에 배정되지 않은 글은 lights 공개 시각을 기준으로 표시합니다.</p>
+  <p>한국어 성경은 히브리어와 헬라어 본문을 AI로 번역한 글입니다. 프로필의 이름은 본문 화자나 전통적인 저자 표기를 따릅니다. 한국 시간으로 매일 오전 6시에는 성경, 낮 12시에는 초기 교회 문헌, 오후 6시에는 종교개혁 문헌이나 신앙고백을 공개합니다. 홈에서는 아직 읽지 않은 오늘 글을 먼저 보여 줍니다. 이 화면에서 읽은 글은 다시 추천하지 않습니다. 다음 방문에도 읽은 글을 제외하려면 ‘피드 추천’에서 ‘읽기 기록 저장’과 ‘읽기 기록 반영’을 모두 켜세요. 글 옆의 시간은 배정된 뒤 얼마나 지났는지 나타냅니다. 처음에는 최근 하루 안에서 글마다 배정 시각을 정합니다. 이후에는 앱을 닫아 두어도 개인별 일정에 따라 글이 쌓입니다. 아직 내 피드에 배정되지 않은 글은 lights 공개 시각을 기준으로 표시합니다.</p>
   <p>글을 인용할 때는 장절이나 문헌의 출처를 밝히고 아래의 자료별 이용 조건을 확인하세요.</p>
   <button class="prefRow" data-go="rights" data-symbol="copyright">자료별 이용 조건</button>
  </div>
@@ -982,7 +982,7 @@ async function call(path,payload){
  const timer=setTimeout(()=>controller.abort(),8500)
  try{
   const body=payload&&JSON.stringify(path==='visit'?payload:{...payload,bucket:tabBucket()})
-  const response=await fetch(API+path,{method:payload?'POST':'GET',body,signal:controller.signal,cache:path==='catalog'?'default':'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
+  const response=await fetch(API+path,{method:payload?'POST':'GET',body,signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'})
   if(response.status===429&&path!=='visit'){
    backoff=Date.now()+Math.min(120,Number(response.headers.get('Retry-After'))||60)*1000
    throw Error('busy')
@@ -1006,6 +1006,9 @@ const data=catalog.map.map(code=>{
 // Older offline catalogs predate the first editorial exclusions.
 const unlisted=new Set(catalog.unlisted??[49,50,52])
 const todayPost=catalog.today
+const highlights=(catalog.highlights?.length?catalog.highlights:[todayPost])
+ .filter(i=>Number.isInteger(i)&&data[i]&&!unlisted.has(i))
+const releasePriority=new Map(highlights.map((i,n)=>[i,highlights.length-n]))
 const times=data.map((_,i)=>Number.isFinite(catalog.released?.[i])?new Date(catalog.released[i]).toISOString():undefined),tags=[]
 const savedRows=new Map()
 function paragraphText(work,text){
@@ -1348,7 +1351,7 @@ function languagePool(now){
  const age=k=>lastSeen(k)<0?Infinity:lastSeen(k)
  keys.sort((a,b)=>age(b)-age(a))
  const related=new Set(localSeeds().flatMap(i=>savedRows.get(i)?.[8]||[]))
- const decks=keys.map(k=>shuffled(channelPosts(k).filter(i=>!schedule.slots[i]&&
+ const decks=keys.map(k=>shuffled(channelPosts(k).filter(i=>!alreadyRead(i)&&!schedule.slots[i]&&
   (navigator.onLine||ready(i)))).sort((a,b)=>Number(related.has(b))-Number(related.has(a))))
  const result=[]
  while(decks.some(deck=>deck.length)){
@@ -1486,7 +1489,7 @@ function insertNext(k){
 function ensureFollowing(k){
  syncSchedule()
  const now=Date.now()
- const ids=channelPosts(k).filter(subscribed)
+ const ids=channelPosts(k).filter(i=>!alreadyRead(i)&&subscribed(i))
  if(ids.some(i=>schedule.slots[i]&&assignedAt(i)<=now))return
  const pick=ids.sort((a,b)=>(schedule.slots[a]||Infinity)-(schedule.slots[b]||Infinity))[0]
  if(pick!==undefined)assignNow(pick)
@@ -1510,6 +1513,17 @@ function options(){
  return {mix:prefs.mix,refresh:Math.min(64,rounds),newVisit:refreshed&&!turn,first:!turn&&!recent.length&&!refreshed,random:follows.has(randomKey)}
 }
 let lastSeries=-1
+// Session duplicates never require storing a reading log or sending IDs to the server.
+const seenHere=new Set()
+function alreadyRead(i){
+ if(seenHere.has(i))return true
+ if(!(prefs.track&&prefs.readRecommend))return false
+ const h=historyLog[i]
+ return h?.at>prefs.since&&(h.seen===true||h.value>=0)
+}
+function excludeRead(){
+ for(const [el,start] of active)if(performance.now()-start>=950)seenHere.add(+el.dataset.id)
+}
 function localSeeds(){
  if(!prefs.personalize&&!(prefs.track&&prefs.readRecommend))return []
  const afterReset=prefs.since?new Set(records.filter(r=>r.action==='like'&&r.added&&r.at>prefs.since).map(r=>r.key)):null
@@ -1526,7 +1540,7 @@ function arrange(res,request,delivered,recent,turn){
  const preferred=neighbors.filter(i=>!isStudy(i)).map(i=>source(i).author)
  const introduced=[]
  if(!start.size)for(const a of names.slice(0,5))start.add(a)
- if(data[todayPost])start.add(source(todayPost).author)
+ for(const id of highlights)start.add(source(id).author)
  if(request.newVisit){
   // A daily author or a previous personalized pick can already occupy a discovery slot.
   const others=catalog.directory.filter(([t])=>t<3).map(([,,a])=>displayAuthor(a))
@@ -1549,7 +1563,7 @@ function arrange(res,request,delivered,recent,turn){
   if(i===undefined||!available(i))return
   batch.push(i);delivered.add(i)
  }
- if(request.first)add(todayPost)
+ if(!turn)for(const id of highlights)add(id)
  for(const name of introduced){
   if(batch.length<6&&!batch.some(i=>source(i).author===name))add([...related,...baseline,...pool].find(i=>available(i)&&source(i).author===name))
  }
@@ -1590,9 +1604,10 @@ async function prepareAssignments(token){
  let res
  try{
   res=await call('feed',request)
-  if(res.day!==catalog.day){
-   if(navigator.onLine&&catalog.day<res.day&&sessionStorage.getItem('lights-reload-day')!==String(res.day)){
-    sessionStorage.setItem('lights-reload-day',String(res.day))
+  if(res.day!==catalog.day||Number.isInteger(res.today)&&res.today!==todayPost){
+   const edition=res.day+'-'+res.today
+   if(navigator.onLine&&sessionStorage.getItem('lights-reload-day')!==edition){
+    sessionStorage.setItem('lights-reload-day',edition)
     location.reload()
    }
    throw Error('new day')
@@ -1602,7 +1617,7 @@ async function prepareAssignments(token){
   if(token!==requestIndex)return
   syncSchedule()
   if(!Object.keys(schedule.slots).length){
-   const cached=[...savedRows.keys()].filter(match).reverse()
+   const cached=[...savedRows.keys()].filter(i=>match(i)&&!alreadyRead(i)).reverse()
    if(cached.length)planFeed(cached,Date.now())
   }
   return
@@ -1610,7 +1625,9 @@ async function prepareAssignments(token){
  if(token!==requestIndex||following||lib||keyNow)return
  syncSchedule()
  const now=Date.now()
+ excludeRead()
  const delivered=new Set(orderedFeed(now,false))
+ for(let i=0;i<data.length;i++)if(alreadyRead(i))delivered.add(i)
  const ranked=[]
  const history=[...delivered].slice(0,8).reverse()
  // Recommendations choose assignments. Pagination never calls the recommender.
@@ -1692,16 +1709,17 @@ function finish(el){
  if(!active.has(el))return
  const ms=performance.now()-active.get(el)
  active.delete(el)
+ if(ms>=950)seenHere.add(+el.dataset.id)
  if(ms<200||!prefs.track||leaving)return
  const i=+el.dataset.id,now=Date.now()
  const h=historyLog[i]?.at>prefs.since?historyLog[i]:{value:0}
  const target=Math.min(20000,2400+data[i][2].length*62)
  const signal=ms>=target?1:ms<950?-.16:ms>=target*.55?.25:0
- historyLog[i]={at:now,value:Math.min(2,Math.max(-.6,h.value*.7+signal))}
+ historyLog[i]={at:now,seen:ms>=950||h.seen===true||(h.at>prefs.since&&h.value>=0),value:Math.min(2,Math.max(-.6,h.value*.7+signal))}
  persist()
 }
 function syncRead(){
- const paused=leaving||!prefs.track||document.hidden||!!$('dialog[open]')
+ const paused=leaving||document.hidden||!!$('dialog[open]')
  for(const el of visible){
   if(paused)finish(el)
   else if(!active.has(el))active.set(el,performance.now())
@@ -1721,25 +1739,34 @@ function observeCards(){
 function untrack(el){placeholderObserver.unobserve(el);finish(el);tracker.unobserve(el);visible.delete(el);tracked.delete(el);el.remove()}
 function disconnectCards(){for(const el of active.keys())finish(el);tracker.disconnect();tracked.clear();visible.clear()}
 for(const d of document.querySelectorAll('dialog'))new MutationObserver(syncRead).observe(d,{attributes:true,attributeFilter:['open']})
-function checkDay(){
+let checkingRelease=false
+async function checkDay(){
  if(document.hidden||lib||following||keyNow||$('dialog[open]')||type!==-1)return
- if(dayNumber()!==currentDay&&scrollY<10&&navigator.onLine)location.reload()
+ if(checkingRelease||scrollY>=10||!navigator.onLine||homeBusy)return
+ if(dayNumber()===catalog.day&&!(Date.now()>=catalog.nextRelease))return
+ checkingRelease=true
+ try{
+  const latest=await call('catalog')
+  if((latest.today!==todayPost||latest.day!==catalog.day)&&!lib&&!following&&!keyNow&&!document.hidden&&scrollY<10&&!$('dialog[open]'))location.reload()
+ }catch{}finally{setTimeout(()=>{checkingRelease=false},30000)}
 }
 window.addEventListener('online',()=>{
- if(catalog.day!==dayNumber()&&!keyNow&&!scrollY){location.reload();return}
+ checkDay()
  document.querySelectorAll('.pendingPost').forEach(queuePost)
  if(!lib&&!keyNow&&!homeBusy&&more.hidden&&queue.length)more.hidden=!hasMore()
  if(more.classList.contains('retry'))requestMore()
 })
 document.addEventListener('visibilitychange',()=>{syncRead();checkDay()})
 window.addEventListener('pagehide',()=>{for(const el of active.keys())finish(el)})
-window.addEventListener('pageshow',syncRead)
+window.addEventListener('pageshow',()=>{syncRead();checkDay()})
 window.addEventListener('scroll',checkDay,{passive:true})
 setInterval(checkDay,60000)
 function match(i){
  if(lib)return true
  if(unlisted.has(i))return false
  if(following)return subscribed(i)&&(!scope||keys(i).includes(scope))
+ if(alreadyRead(i))return false
+ if(releasePriority.has(i))return true
  if(isStudy(i))return subscribed(i)||previewLanguage('a'+source(i).author)
  return discovered(i)
 }
@@ -2341,7 +2368,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.46'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.47'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2481,7 +2508,7 @@ $('#eraseData').onclick=()=>{
    if(savePrefs())warn('추천을 초기화했습니다. 새로 배정하는 글부터 적용됩니다.')
   }else if(actionToConfirm==='history'){
    localStorage.removeItem(storageKey)
-   historyLog={};dayFirst={};active.clear()
+   historyLog={};dayFirst={};seenHere.clear();active.clear()
    renderLog();warn('읽기 기록을 지웠습니다.')
   }else if(actionToConfirm==='erase'){
    if(current.id)localStorage.setItem(readersKey,JSON.stringify(readers.slice(1).filter(r=>r.id!==current.id)))
@@ -2576,7 +2603,7 @@ function parseBackup(o){
  const views={}
  for(const [id,x] of Object.entries(o.views)){
   if(!eventAllowed(+id)||!x||!validTime(x.at)||!Number.isFinite(x.value)||x.value<-.6||x.value>2)throw Error()
-  views[+id]={at:x.at,value:x.value}
+  views[+id]={at:x.at,value:x.value,seen:x.seen===true}
  }
  const speakers=Array.isArray(o.speakers)?o.speakers.map(displayAuthor).filter(x=>typeof x==='string'&&index.has('a'+x)):[]
  return {schedule:parseSchedule(o.schedule),prefs:preferences(o.prefs),speakers,rounds:Number.isSafeInteger(o.rounds)&&o.rounds>=0?o.rounds:0,likes:[...new Set(o.likes)],follows:[...new Set(o.follows)],views,events:o.events.map(({key,at,added,action})=>({key,at,added,action}))}
@@ -2620,7 +2647,7 @@ function assignedAt(i){
 function orderedFeed(now,filtered=true){
  return Object.keys(schedule.slots).map(Number)
   .filter(i=>assignedAt(i)<=now&&(!filtered||match(i)))
-  .sort((a,b)=>assignedAt(b)-assignedAt(a)||(schedule.ties?.[b]??b)-(schedule.ties?.[a]??a)||b-a)
+  .sort((a,b)=>(filtered&&!following?((releasePriority.get(b)||0)-(releasePriority.get(a)||0)):0)||assignedAt(b)-assignedAt(a)||(schedule.ties?.[b]??b)-(schedule.ties?.[a]??a)||b-a)
 }
 // Pick only posts already published at this point in the timeline.
 function pickForSlot(ranked,at,last,other){
@@ -2655,6 +2682,9 @@ function planFeed(ranked,now,refresh=false){
  const future=Object.keys(slots).map(Number).filter(i=>slots[i]>now)
  const dates=future.map(i=>slots[i]).sort((a,b)=>a-b)
  for(const i of future)delete slots[i]
+ const fresh=highlights.filter(i=>ranked.includes(i)&&!slots[i]&&!alreadyRead(i))
+ for(const [n,i] of fresh.entries())slots[i]=Math.max(Date.parse(times[i]),now-n)
+ ranked=ranked.filter(i=>!slots[i]&&!alreadyRead(i))
  const previews=languagePool(now)
  // Recent additions may be newer than the initial timeline slot.
  const sampled=new Set()
@@ -2694,15 +2724,14 @@ function planFeed(ranked,now,refresh=false){
    start-=(n<6?30+Math.floor(Math.random()*65):12+Math.floor(Math.random()*24))*60000
   }
  }else{
-  const daily=ranked.includes(todayPost)&&!future.includes(todayPost)
-  if(daily)slots[todayPost]=now
+  const daily=fresh.length>0
   const past=orderedFeed(now)
   const sparse=past.length>=6&&past.slice(0,6).filter(koreanScripture).length<4
-  if(refresh||(!schedule.balanced&&sparse)){
+  if(refresh||past.length<6||(!schedule.balanced&&sparse)){
    const candidates=ranked.filter(i=>!slots[i])
    // Keep both discovery picks, interleaving them with Scripture on Home.
    const priority=refresh?candidates.splice(0,2):[]
-   const selected=daily?[todayPost]:[]
+   const selected=fresh.slice()
    const lastAuthor=()=>selected.length?source(selected.at(-1)).author:null
    function take(scripture){
     const varied=i=>source(i).author!==lastAuthor()
@@ -2817,7 +2846,8 @@ window.addEventListener('storage',e=>{
   applyReading();syncRead()
   if(journal.open)syncSettings()
  }
- if(e.key===storageKey&&!e.newValue){historyLog={};dayFirst={};active.clear();syncRead()}
+ if(e.key===storageKey&&e.newValue)historyLog=readStore(storageKey,{}).views||{}
+ if(e.key===storageKey&&!e.newValue){historyLog={};dayFirst={};seenHere.clear();active.clear();syncRead()}
  if(e.key===scheduleKey){schedule=parseSchedule(readStore(scheduleKey,null));updatePostTimes()}
 })
 const ageObserver=new MutationObserver(updatePostTimes)
@@ -3025,14 +3055,14 @@ function olderBatch(limit=6,cachedOnly=!navigator.onLine){
  const now=Date.now()
  const shown=new Set(queue)
  const tail=assignedAt(queue.at(-1))||now
- const eligible=i=>!shown.has(i)&&match(i)&&schedule.slots[i]>now&&
+ const eligible=i=>!shown.has(i)&&!alreadyRead(i)&&match(i)&&schedule.slots[i]>now&&
   (Date.parse(times[i])||0)<=tail&&(!cachedOnly||ready(i))
  const related=new Set(localSeeds().flatMap(i=>savedRows.get(i)?.[8]||[]))
  const pool=schedule.pending.filter(eligible)
  // A language just followed may not have been part of the previous plan.
  if(pool.length<limit){
   for(let i=0;i<data.length;i++){
-   if(!schedule.slots[i]&&!shown.has(i)&&match(i)&&(!cachedOnly||ready(i))&&(Date.parse(times[i])||0)<=tail)pool.push(i)
+   if(!schedule.slots[i]&&!shown.has(i)&&!alreadyRead(i)&&match(i)&&(!cachedOnly||ready(i))&&(Date.parse(times[i])||0)<=tail)pool.push(i)
   }
  }
  const picks=[]
@@ -3076,10 +3106,10 @@ async function append(animate=false){
  const mode=following
  homeBusy=true
  more.setAttribute('aria-busy','true')
- let batchIds
+ let batchIds,prepared=false
  try{
   if(rest===null){
-   if(!mode)await prepareAssignments(token)
+   prepared=!mode&&await prepareAssignments(token)
    if(token!==requestIndex||lib||keyNow)return
    syncSchedule()
    rest=orderedFeed(Date.now())
@@ -3088,7 +3118,11 @@ async function append(animate=false){
   const older=!rest.length&&queue.length>0
   batchIds=older?olderBatch():rest.slice(0,6)
   if(!batchIds.length){
-   if(!mode&&!queue.length){rest=null;showRetry()}
+   if(!mode&&!queue.length&&prepared){
+    more.hidden=true
+    $('#empty').textContent='지금은 새로 추천할 글이 없습니다. 홈을 눌러 다시 확인하세요.'
+    $('#empty').hidden=false
+   }else if(!mode&&!queue.length){rest=null;showRetry()}
    else more.hidden=true
    return
   }
@@ -3204,7 +3238,7 @@ function surprise(){
  recent=recent.slice(-data.length)
  say('랜덤 한 편 · '+profileName(source(id).author))
 }
-$('#empty').onclick=()=>lib?switchTo('home'):manage()
+$('#empty').onclick=()=>following?manage():switchTo('home')
 $('#library').onclick=()=>switchTo('likes')
 $('#following').onclick=()=>following?manage():switchTo('following')
 $('#logo').onclick=$('#home').onclick=()=>switchTo('home')
@@ -3260,10 +3294,12 @@ function syncFeedOrder(){
  }
  more.hidden=!hasMore()
  $('#empty').hidden=!!queue.length
+ if(!following&&!queue.length)$('#empty').textContent='지금은 새로 추천할 글이 없습니다. 홈을 눌러 다시 확인하세요.'
  clearRetry();observeCards();updatePostTimes()
 }
 async function refreshFeed(){
- if(lib||!feed.firstElementChild||homeBusy)return
+ if(lib||homeBusy)return
+ if(!feed.firstElementChild){if(!following){advance();render()}return}
  if(!navigator.onLine){say('오프라인에서는 저장된 글을 읽을 수 있습니다.');return}
  const token=++requestIndex
  if(!following){
