@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-WK5l+9QVpt/G6Mh6smyijm1HUT+VdgSASfUDnRoqaFU='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.47">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-rvpV+zEl37VZwUm/jMZIcBTJtlbne2wdTcBd39Jk+fQ='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.48">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2368,7 +2368,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.47'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.48'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -3635,7 +3635,10 @@ function shareCredit(i){
  const shared=index.get('w'+work)?.some(j=>source(j).author!==author)
  return ambiguous||shared?name+' · '+ref:ref
 }
-function drawCard(i){
+function cardCopyright(now=Date.now()){
+ return '© '+new Date(now+32400000).getUTCFullYear()+' Missional Bible'
+}
+function drawCard(i,notice=cardCopyright()){
  const [t,pos,q]=data[i],{work}=source(i)
  const credit=shareCredit(i)
  const canvas=document.createElement('canvas')
@@ -3736,7 +3739,7 @@ function drawCard(i){
  ctx.textBaseline='alphabetic'
  ctx.textAlign='left'
  ctx.font='500 23px "Lights Sans",sans-serif'
- ctx.fillText('© 2026 Missional Bible',96,1307)
+ ctx.fillText(notice,96,1307)
  ctx.restore()
  return {canvas,credit,q:heading?heading+'\n'+body:q}
 }
@@ -3753,10 +3756,10 @@ function sourceNotice(i){
  if(url.includes('gutenberg.org')||url.includes('ccel.org')||url.includes('glaubensstimme.de'))return '한국어 AI 번역 발췌'
  return '라틴어 본문 · 한국어 AI 번역'
 }
-function pngCredits(blob,i,credit){
+function pngCredits(blob,i,credit,notice){
  const info=sourceNotice(i)
  const byline=profileName(source(i).author)+' · '
- const notes=[credit.startsWith(byline)?credit:byline+credit,postURL(i),'카드 디자인 © 2026 Missional Bible',info,source(i).url]
+ const notes=[credit.startsWith(byline)?credit:byline+credit,postURL(i),'카드 디자인 '+notice,info,source(i).url]
  if(info.includes('SBLGNT'))notes.push('Copyright 2010 by the Society of Biblical Literature and Logos Bible Software. https://github.com/Faithlife/SBLGNT')
  if(data[i][0]===5)notes.push('Scripture quoted by permission. Quotations designated (NET) are from the NET Bible® copyright ©1996, 2019 by Biblical Studies Press, L.L.C. https://netbible.com/ All rights reserved.')
  if(info.includes('교부'))notes.push('https://patristics.missionalbible.org/rights.html')
@@ -3826,7 +3829,7 @@ async function openCard(i){
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
  const cached=cardCache.get(i)
- if(cached&&cached.text===data[i][2]&&cached.credit===shareCredit(i)){
+ if(cached&&cached.notice===cardCopyright()&&cached.text===data[i][2]&&cached.credit===shareCredit(i)){
   cardCache.delete(i);cardCache.set(i,cached)
   useCard(cached,seq)
   return
@@ -3841,7 +3844,8 @@ async function openCard(i){
   return
  }
  if(seq!==generation||!modal.open)return
- const {canvas,credit,q}=drawCard(i)
+ const notice=cardCopyright()
+ const {canvas,credit,q}=drawCard(i,notice)
  const alt=q+' '+credit
  const text=data[i][2]
  // Show the finished pixels while the browser encodes the full PNG.
@@ -3853,8 +3857,8 @@ async function openCard(i){
  canvas.toBlob(blob=>{
   if(seq!==generation||!modal.open)return
   if(!blob){statusText.textContent='이미지를 만들 수 없습니다. 다시 열어 주세요.';return}
-  const file=new File([pngCredits(blob,i,credit)],'lights '+credit.replaceAll(':','장 ')+'.png',{type:'image/png'})
-  const entry={text,credit,alt,file,url:URL.createObjectURL(file)}
+  const file=new File([pngCredits(blob,i,credit,notice)],'lights '+credit.replaceAll(':','장 ')+'.png',{type:'image/png'})
+  const entry={text,credit,alt,file,notice,url:URL.createObjectURL(file)}
   if(cached)URL.revokeObjectURL(cached.url)
   cardCache.set(i,entry)
   if(cardCache.size>6){
