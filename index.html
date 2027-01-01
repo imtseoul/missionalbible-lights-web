@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-CDfU/LYybl5V8e2gKst7gyFtFcdVrXrSTWao92oVdlo='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.49">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-7ZQH0DWXWy8RZ0Y2gSBeOk/mR6+6Pg21OU5A+rtq1nA='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.50">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2375,7 +2375,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.49'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.50'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2806,13 +2806,17 @@ function postAge(ms,now=Date.now()){
  const year=date.getUTCFullYear()
  return (year===new Date(now+32400000).getUTCFullYear()?'':year+'년 ')+(date.getUTCMonth()+1)+'월 '+date.getUTCDate()+'일'
 }
-function timeDetails(i,now){
+// Printed 2027 bookmarks use the same 1-based post numbers as ordinary links.
+const bookmarkPosts=new Set([274,1268,1581,1517,1576,196,185,1561,3409,780,250,1589])
+const pageOpenedAt=Math.floor(performance.timeOrigin)||Date.now()
+function timeDetails(i,now,openedAt=0){
  const released=Date.parse(times[i])
  const at=schedule.slots[i]
  const assigned=at&&at<=now
- const ms=assigned?assignedAt(i):released
+ const ms=openedAt||(assigned?assignedAt(i):released)
  const format=t=>new Date(t+32400000).toISOString().slice(0,16).replace('T',' ')+' KST'
- const full=(assigned?'내 피드 배정 '+format(ms)+' · ':'')+'lights 공개 '+format(released)
+ const prefix=openedAt?'링크 열람 ':assigned?'내 피드 배정 ':''
+ const full=(prefix?prefix+format(ms)+' · ':'')+'lights 공개 '+format(released)
  return {stamp:new Date(ms).toISOString(),label:postAge(ms,now),full}
 }
 function published(i){
@@ -2827,10 +2831,13 @@ function updatePostTimes(){
  let delay=60000
  for(const list of [feed,timeline]){
   const rows=[...list.querySelectorAll('time.date')].map(el=>{
-   const details=timeDetails(+el.dataset.post,now)
-   return {el,...details,at:Date.parse(details.stamp)}
+   const i=+el.dataset.post
+   const openedAt=list===feed&&bookmarkPosts.has(i+1)&&el.closest('article[data-shared="true"]:first-child')?pageOpenedAt:0
+   const details=timeDetails(i,now,openedAt)
+   return {el,...details,openedAt,at:Date.parse(details.stamp)}
   })
-  const newest=rows.reduce((top,row)=>!top||row.at>top.at?row:top,null)
+  const newest=rows.find(row=>row.openedAt&&row.label==='방금')||
+   rows.reduce((top,row)=>!top||row.at>top.at?row:top,null)
   for(const row of rows){
    const {el,stamp,full,at}=row
    const elapsed=Math.max(0,now-at)
