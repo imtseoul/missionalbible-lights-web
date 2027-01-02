@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-7ZQH0DWXWy8RZ0Y2gSBeOk/mR6+6Pg21OU5A+rtq1nA='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.50">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-1nP8fjU8R0sYC6galbxB5QIUhBDdHfGqjfEDNgy9wlI='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.51">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -685,6 +685,164 @@ dialog[aria-labelledby="title"][open]{animation:none}
 .byline button.follow{min-height:24px;min-width:calc(3em + 22px);justify-content:flex-start}
 :is(.row,.logRow) .follow{min-width:calc(3em + 30px);justify-content:flex-end}
 @media(pointer:coarse){.byline button.follow:after{inset:-9px -5px}}
+/* The small landscape continues the scene printed on the gift. */
+main > section:has(> .gift:first-child){padding-top:0}
+.gift{position:relative}
+.giftSky{background:var(--sky);color:var(--deep);text-align:center;padding-top:clamp(30px,6.2vw,42px);overflow:hidden;border-radius:14px}
+.giftText.read{font:500 calc(clamp(20px,5.2vw,27px)*var(--scale))/var(--readingHeight) var(--serif);letter-spacing:-.035em;color:var(--deep);text-align:center;padding:0 clamp(15px,4vw,24px);box-sizing:border-box;margin:18px auto 5px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.giftText span{display:block}
+.openPassage svg{width:16px;height:16px}
+.hills{display:block;width:100%;height:auto;max-height:224px;object-fit:cover;object-position:50% 0;user-select:none;pointer-events:none}
+.giftActions{display:flex;min-height:65px;align-items:center;gap:12px;border-bottom:1px solid var(--rule)}
+.giftActions button{font:570 14px/1.4 var(--ui);letter-spacing:-.02em;color:var(--nav-ink)}
+.giftActions button:hover{color:var(--accent)}
+.giftActions .like{width:44px;margin-left:-11px}
+.giftActions .like svg,.giftActions .share svg{height:22px;width:22px}
+.giftActions .share{margin-left:auto}
+.giftActions .openPassage{scroll-margin-top:85px;gap:2px}
+.openPassage[aria-expanded=true] svg{transform:rotate(180deg)}
+#widerPassage{padding:25px 0 28px;border-bottom:1px solid var(--rule)}
+#widerPassage b{font-size:15px;color:var(--muted)}
+#widerPassage .quote{margin:11px 0 0}
+#widerPassage strong{font-weight:600;color:var(--hue)}
+[data-dark] #widerPassage strong{color:#b6dafa}
+.dailyStart{padding:30px 0 0}
+.dailyStart h2{margin:0;color:var(--nav-ink);font:720 calc(22px * var(--scale))/1.34 var(--ui);letter-spacing:-.035em}
+.dailyStart p{margin:7px 0 0;max-width:37em;color:var(--muted);font:430 calc(15px * var(--scale))/1.62 var(--ui);text-wrap:balance;letter-spacing:-.02em}
+.dailyStart p span{display:inline-block}
+.gift + article{margin-top:25px}
+.gift + article::before{display:none}
+@media(max-width:540px){
+ .giftSky{margin-inline:-24px;border-radius:0}
+ .giftText.read{margin-top:16px}
+ .giftActions{min-height:60px}
+ .dailyStart{padding-top:24px}
+ .dailyStart h2{font-size:calc(20px * var(--scale))}
+ .dailyStart p{font-size:calc(14.5px * var(--scale))}
+ .gift + article{margin-top:23px}
+}
+@media(max-width:360px){
+ .giftSky{margin-inline:-18px}
+ .giftText.read{font-size:calc(18.5px * var(--scale))}
+ .giftActions{gap:5px}
+ .giftActions button{font-size:13px}
+}
+@media(max-width:330px){
+ .giftActions .like{margin-left:-8px}
+ .giftActions .share{gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ .gift *{animation:none!important;transition:none!important}
+}
+
+@font-face{font-family:"Lights Sans";font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+CE78;src:url("data:font/woff2;base64,d09GMgABAAAAAAXAAA8AAAAADuwAAAVmAAFPGgAAAAAAAAAAAAAAAAAAAAAAAAAAGyAcKgZgP1NUQVSBRgA0L34KgQyBETCBQgE2AiQDCAsGAAQgBZNKByAb4A0R1aR/UfxIsG3dpJUwjNe4Q+MTPI94Ue+naVKtJB+5IOaICYDFNSNlIodcNWad4xy0V9r2Ur5Vy6b/n2Q/CUcTJFlb6naJXV+LH5JfQgr7pPIURr0jhOTwJyRJkY18hXkhNsMzVsq818WJiHcii/qKAAHpyYhUr1m/OR4aIB4HAAECcpIbpUotYf8uwweSWhvgZm02yGJccIvq88C6qZD6lnlqfl9wAIVDAD5UteYtmvHR+dHnR9uN/ycFu1FigADoiu5uIDMRguChgOSEQHbUqF69hwvQZ3iX/pIEISVZKUhZatKSrgxkLDNZigCI0B0WcPgK4q7kr6hQshhwWlDvqVus/CrwVWtwQyUSOJkhnMiZXt5BUChQYh0gucKbwprMAd1X4PzoeHyUKDIHATgqMQohOT7B7v5TAGQxOFsBBBGgO4gSB/gKRIsLkh/EoECeOUYsyK+IJz6o1iCBhKDeA4kkATiZQRJKInCmgyQGBAWABiyQDSgLAGgAwIb6+nD/3HzaueWNJ3dEwuYJJdHoloMYEYwL+0SSYHRSSTY6cMIK1R/uG9cjS4oO1Sb80aTcDyuKnC29tc6Uy1MvF1Gkm/J9loFzHmzELboxPFBxasVw++b90/dXoen61+sBqIwAAkBa1PRUgOaTFYmpPZmPoNFkKkPW1y9jFCxcu7M88HWUOnWUPGPp0rdr174d+/XX2Ovs2V+ffF96clrm/1NmzH7xaixhyqdPS5Y8Dn75Y8k//3z5MmPG777LmvVoDYIZ5rcRqf997+TCqvG+n4emzhi7fTv28Oru3ZUXLqycOmXK1Ok/+yz96NcFo6dNznL/4le1q2aO3c+f/6dKeWlH86fdmzhxzpznz7du/d13jRu/fav1NASQRmlvdvijfadE5X/zHA+ARwM6LgR40WHJMjrGp5tPTGPAogAQ+E8aPDQ55F4H4UoD5cFq85qOCKDIhgVAOG7LJntxEO0D5WEBISXloUhIUzjkpbOrlXCpyFwYsvMVrFTnLTzSqsLwVV5VFyGF9XA3EiSQzHo7ElLc/cxN7O4mCZibhuTun/0EIhMtIHgmNRQFTWY4JDcNoSlrusIlMOthKGx2whKZ6/Aoah7DJ7FNjoCSNjtCPNsWEQVtVyQgqV2MhJS2W5GIwN5GYgrbp+8hCZGX3MRU5H+KwsjAP7QarTZsKYXVn+VhNSa+A/+bhityffFDm6Jq1tqNIZve7leG14zA46dKk+Ag6b9M//JIQ7vWgkK71eoWbZeqBvLzpHzjcw+VB6QBwSj0/EwTSDYuAhKFGay5t4OF+9rS85l2P383RcFmmlEtLKxyF8Ci/9gTDhTgYiKxd05xAp69GlwZHdjWhbJToFrQjUHuS0JWWuNhJ6g9k8PMUguUyJiEnT9eQMmsnuM4ugohTeZHHPTTnKNH+CBcUcfNYLrZFohW2zpqUwyV2DjqDNpF9Y+EG2ZrttrsTdgXpmLt5RFOU05DMrMKk2sNidMwy5XifkX3cNrd26GZh9YOEpOSIivRUd5hrDz6fpjNL4vjZX69wc051/XywIKGHVJFqdmYakm/nSbUKNqztqom3hzLwlpXx5tcj+r1U1wUI3FNKaTmRmuv36IWcKFNmJRsYN7uU3rClHS7z3VgY6tV0wpFYMQOjjkwzT55ZxOozPY8qS8D8aa7T2+tvJCHRSe9lzeFEUB3GZ8XnWYEhPQQ7Yrkhgu1IWvc9npYPy524OyPZsvTv9P7Lc+T5mMytJmpIk3zzyNV47IANrPiC3o6wn0BArQG2Tkd4/WBFZo0eQ08mxnRBbSokRoaC2gyGyyTtFNrkNg4UPvaYK3/7Bfg///nXQA=") format("woff2")}
+/* One passage, its landscape and the editor's introduction. */
+.gift{--inside:32px}
+.gift .giftSky{padding:26px 0 0;text-align:center}
+.gift .giftReference{font:655 calc(20px * var(--scale))/1.45 var(--ui);color:var(--hue);letter-spacing:-.018em;margin:16px var(--inside) 7px;overflow-wrap:anywhere}
+[data-dark] .gift .giftReference{color:#c7e1ff}
+.gift .giftText.read{padding-inline:var(--inside);font:480 calc(26px * var(--scale))/var(--readingHeight) var(--serif);letter-spacing:-.033em;margin:7px 0 12px;color:var(--deep);text-wrap:balance;text-align:center}
+.gift .giftText span{display:inline}
+.gift .hills{aspect-ratio:3.15;height:auto;max-height:none;object-fit:cover;object-position:50% 0}
+.gift .giftActions{min-height:58px;flex-wrap:wrap;row-gap:0}
+.gift .giftActions button{font-size:calc(16px * var(--scale))}
+.gift .giftActions button.share,.gift .giftActions button.openPassage{white-space:nowrap}
+
+.gift .giftActions .like{color:var(--muted)}
+.gift .giftActions .like:is(:hover,[aria-pressed=true]){color:var(--nav-ink)}
+.gift .giftActions .openPassage{color:var(--muted)}
+.gift .giftActions .share,.gift .giftActions .openPassage[aria-expanded=true]{color:var(--nav-ink)}
+.welcome{padding:27px 0 20px;border-bottom:1px solid var(--rule);margin-bottom:17px;letter-spacing:-.022em;color:var(--ink)}
+.welcome h2{margin:0 0 13px;color:var(--ink);font:720 calc(26px * var(--scale))/1.38 var(--ui);letter-spacing:-.036em;text-wrap:balance}
+.purpose{font:455 calc(21px * var(--scale))/var(--readingHeight) var(--ui);letter-spacing:-.024em;word-break:keep-all;overflow-wrap:anywhere}
+.welcome p{margin:0;text-wrap:pretty}
+.purpose p+p{margin-top:.55em}
+.purpose .reading>span{display:block;text-wrap:balance}
+.purpose .keepWords{display:inline-block}
+.byIMT p{text-wrap:balance}
+@media(min-width:375px) and (max-width:540px){.purpose .reading>span:first-child{text-wrap:pretty}}
+.welcome strong{font-weight:680}
+.welcome a{font:600 calc(18px * var(--scale))/1.45 var(--ui);min-height:44px;letter-spacing:-.015em;gap:6px;color:var(--follow-text);max-width:100%;text-align:left;justify-content:flex-start;scroll-margin-top:90px}
+.welcome a:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:.2em}
+.welcome a:active{opacity:.74}
+.welcome a svg{width:1.06em;height:1.06em;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.welcome .newYear{margin-top:.7em;font:635 calc(21px * var(--scale))/1.6 var(--ui);color:var(--nav-ink);letter-spacing:-.025em;word-break:keep-all;text-wrap:balance}
+.welcome .newYear span{display:inline-block;max-width:100%}
+[data-dark] .welcome .newYear{color:var(--ink)}
+.byIMT{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;margin-top:15px;font:450 calc(19px * var(--scale))/1.58 var(--ui);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+.byIMT a{font-size:calc(17px * var(--scale));gap:5px}
+.byIMT a svg{height:.92em;width:.92em}
+@media(max-width:540px){
+ .welcome{padding:22px 0 12px;margin-bottom:15px}
+ .welcome h2{font-size:calc(22px * var(--scale));margin-bottom:10px}
+ .purpose{font-size:calc(19px * var(--scale));line-height:calc(var(--readingHeight) - .1)}
+ .purpose p:first-child>span{display:block}
+ .byIMT{margin-top:15px;font-size:calc(17px * var(--scale))}
+ .byIMT a{font-size:calc(16px * var(--scale))}
+ .welcome .newYear{font-size:calc(19px * var(--scale))}
+ .welcome .newYear span{display:block}
+}
+@media(max-width:360px){
+ .welcome h2{font-size:calc(21px * var(--scale))}
+ .welcome .newYear{font-size:calc(18px * var(--scale))}
+ .purpose{font-size:calc(18px * var(--scale))}
+ .byIMT{font-size:calc(16.5px * var(--scale))}
+}
+@media(max-width:346px){
+ .purpose{font-size:calc(clamp(17.5px,5.4vw,18px) * var(--scale));margin-inline:-2px;letter-spacing:-.038em}
+}
+@media(max-width:319px){
+ .purpose p:first-child>span{display:inline}
+ .purpose p{text-wrap:balance}
+}
+
+.gift .dailyStart{padding-top:8px}
+.gift .dailyStart h2{color:var(--ink);font-size:calc(23px * var(--scale));margin:0;letter-spacing:-.035em}
+.gift+article{margin-top:19px}
+@media(max-width:540px){
+ .gift{--inside:24px}
+ .gift .giftSky{padding-top:21px}
+ .gift .giftReference{font-size:calc(18px * var(--scale));margin:13px var(--inside) 6px}
+ .gift .giftText.read{font-size:calc(clamp(20px,5.6vw,22px) * var(--scale));line-height:calc(var(--readingHeight) - .065);margin:6px 0 8px;text-wrap:balance}
+ .gift .giftText span{display:block}
+ .gift .giftActions{min-height:54px}
+ .gift .dailyStart{padding-top:7px}
+ .gift .dailyStart h2{font-size:calc(21px * var(--scale))}
+ .gift+article{margin-top:15px}
+}
+@media(max-width:360px){
+ .gift{--inside:18px}
+ .gift .giftText.read{font-size:calc(20px * var(--scale))}
+ .gift .giftSky{padding-top:18px}
+ .gift .giftActions{min-height:50px}
+ .gift .giftActions button{font-size:calc(14.5px * var(--scale))}
+ .gift .dailyStart h2{font-size:calc(20px * var(--scale))}
+}
+@media(max-width:346px){
+ .gift .giftText.read{padding-inline:clamp(13px,calc(50vw - 147px),18px);font-size:calc(clamp(19px,5.85vw,20px) * var(--scale));letter-spacing:-.036em}
+}
+
+@media(max-height:730px) and (max-width:540px){
+ .gift.longReading .giftSky{padding-top:18px}
+ .longReading .giftText.read{margin-top:2px}
+ .gift.longReading .hills{aspect-ratio:3.42}
+}
+[data-dark] .gift .giftSky{background:#1d252f}
+[data-dark] .gift .giftText.read{color:var(--ink)}
+
+
+[data-dark] .gift[data-scene="0"] .giftSky{background:#15283c}
+[data-dark] .gift[data-scene="0"] .giftSky img.hills{content:url("./gifts-2027/night0.png")}
+[data-dark] .gift[data-scene="1"] .giftSky{background:#122b27}
+[data-dark] .gift[data-scene="1"] .giftSky img.hills{content:url("./gifts-2027/night1.png")}
+[data-dark] .gift[data-scene="2"] .giftSky{background:#25203b}
+[data-dark] .gift[data-scene="2"] .giftSky img.hills{content:url("./gifts-2027/night2.png")}
+[data-dark] .gift[data-scene="3"] .giftSky{background:#252332}
+[data-dark] .gift[data-scene="3"] .giftSky img.hills{content:url("./gifts-2027/night3.png")}
+[data-dark] .gift[data-scene="4"] .giftSky{background:#112a35}
+[data-dark] .gift[data-scene="4"] .giftSky img.hills{content:url("./gifts-2027/night4.png")}
+[data-dark] .gift[data-scene="5"] .giftSky{background:#301e32}
+[data-dark] .gift[data-scene="5"] .giftSky img.hills{content:url("./gifts-2027/night5.png")}
 </style></head><body><noscript>lights에서 글을 읽으려면 브라우저의 자바스크립트를 켜세요.</noscript>
 <header><nav><button id="logo" aria-label="lights 홈"><svg viewBox="0 0 2513 1050" aria-hidden="true"><path fill="#2f294c" d="M27 696Q54 696 66 685Q78 675 81 655Q84 635 84 610V213Q84 196 85 173Q86 151 88 129Q72 130 51 131Q31 131 20 132V59Q65 59 96 54Q126 49 144 43Q162 36 169 30H221V603Q221 617 220 641Q219 666 217 688Q233 686 252 686Q270 685 280 685V759H27ZM326 696Q353 696 364 685Q376 675 379 655Q383 635 383 610V450Q383 432 384 410Q385 387 387 366Q371 367 350 367Q330 368 319 369V295Q364 295 394 291Q425 286 443 279Q461 272 468 266H520V603Q520 617 519 641Q518 666 516 688Q531 686 550 686Q569 685 579 685V759H326ZM446 190Q414 190 392 167Q371 144 371 111Q371 78 393 55Q416 32 446 32Q476 32 497 55Q518 78 518 111Q518 144 499 167Q479 190 446 190ZM831 1020Q749 1020 700 1002Q652 984 632 955Q611 926 611 894Q611 873 620 853Q629 833 649 814Q668 795 703 783Q664 772 648 748Q632 725 632 698Q632 673 652 641Q672 610 725 594Q685 577 659 542Q633 508 631 458Q629 401 660 356Q691 311 741 286Q791 261 846 261Q871 261 904 267Q937 274 961 291Q971 261 988 234Q1005 208 1029 191Q1053 174 1083 174Q1116 174 1133 191Q1150 208 1150 236Q1150 247 1145 261Q1139 275 1126 285Q1113 294 1090 294Q1076 294 1061 283Q1047 272 1044 257Q1031 261 1019 282Q1006 303 1004 319Q1032 344 1047 375Q1061 407 1061 444Q1061 500 1030 543Q998 586 949 610Q899 635 842 635Q830 635 814 634Q799 632 784 632Q763 632 749 640Q734 648 734 661Q734 679 762 686Q790 693 858 697Q932 701 987 716Q1043 731 1074 762Q1105 794 1105 850Q1105 892 1080 923Q1056 954 1016 976Q976 998 928 1009Q880 1020 831 1020ZM859 953Q928 953 963 928Q998 903 998 876Q998 856 983 843Q968 830 937 822Q907 814 859 813Q838 811 810 810Q782 809 761 805Q747 816 739 834Q731 851 730 868Q728 906 763 930Q799 953 859 953ZM846 570Q872 570 890 554Q908 538 917 512Q926 487 926 461Q926 428 917 396Q909 365 891 345Q873 325 845 325Q806 325 785 360Q764 395 764 439Q764 473 774 503Q783 534 802 552Q820 570 846 570ZM1426 696Q1453 696 1465 685Q1477 675 1480 655Q1484 635 1484 610L1483 473Q1482 410 1464 380Q1445 349 1405 349Q1381 349 1357 360Q1333 371 1317 385V603Q1317 617 1316 641Q1315 666 1313 688Q1329 686 1348 686Q1366 685 1376 685V759H1123V696Q1150 696 1162 685Q1174 675 1177 655Q1180 635 1180 610V213Q1180 196 1181 173Q1182 151 1184 129Q1168 130 1148 131Q1127 131 1116 132V59Q1161 59 1192 54Q1222 49 1240 43Q1258 36 1265 30H1317V315Q1336 299 1361 287Q1386 275 1412 268Q1438 261 1458 261Q1546 261 1584 311Q1621 362 1621 474V603Q1621 617 1620 641Q1619 666 1617 688Q1632 686 1651 686Q1669 685 1680 685V759H1426ZM1905 774Q1876 774 1849 767Q1822 760 1801 742Q1780 723 1767 686Q1755 649 1755 589L1757 356H1691V276Q1721 275 1749 256Q1777 236 1797 206Q1817 175 1823 141H1895L1894 276H2016V350L1894 353L1893 591Q1893 613 1897 635Q1902 656 1914 670Q1927 684 1951 684Q1964 684 1988 675Q2012 665 2039 626L2085 670Q2059 708 2031 730Q2003 751 1977 760Q1952 770 1932 772Q1913 774 1905 774ZM2317 774Q2276 774 2236 763Q2197 753 2175 736L2177 765H2103L2099 599H2162Q2165 628 2185 652Q2206 676 2238 690Q2271 704 2312 704Q2328 704 2343 700Q2358 695 2368 684Q2378 673 2378 656Q2378 638 2365 626Q2352 615 2328 604Q2303 594 2266 580Q2236 568 2206 556Q2176 543 2150 525Q2124 508 2109 481Q2094 455 2094 416Q2094 388 2104 360Q2115 333 2137 310Q2159 288 2193 274Q2228 261 2275 261Q2301 261 2334 269Q2368 277 2391 293V265H2464V436H2401Q2396 402 2378 378Q2360 354 2332 341Q2304 328 2269 328Q2245 328 2225 340Q2206 351 2206 379Q2206 401 2221 415Q2236 428 2263 436Q2290 445 2323 456Q2372 473 2411 495Q2449 517 2471 549Q2493 580 2493 625Q2493 676 2468 708Q2443 741 2403 758Q2363 774 2317 774Z"/></svg></button><button id="home" aria-label="홈" title="홈"></button><button id="following" aria-label="팔로잉" title="팔로잉"></button><button id="library" aria-label="좋아요" title="좋아요"></button><button id="settingsButton" aria-label="설정" title="설정" aria-haspopup="dialog" aria-controls="journal"></button></nav></header>
 <main><div id="pull" aria-hidden="true"><span></span></div><div class="bar"></div><div id="boot" role="status"><div class="dots"><i></i><i></i><i></i></div></div><section></section><div id="empty" hidden></div><button id="more" aria-label="더 읽기"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="moreText">더 읽기</span></button></main>
@@ -995,6 +1153,134 @@ async function call(path,payload){
   return response.status===204?null:await response.json()
  }finally{clearTimeout(timer)}
 }
+// Only the post numbers on the printed cards receive the special entry.
+const giftVerses={
+ "274":{"lines":["여러분이 믿을 때","소망의 하나님께서 여러분을","온갖 기쁨과 평화로","채워 주시기를 빕니다.","그리하여 성령의 능력으로","여러분에게 소망이 넘치기를 빕니다."],"ref":"로마서 15:13","author":"바울","sky":"#f2f7fb","ink":"#182f4a","accent":"#315780","scene":0,"full":"여러분이 믿을 때 소망의 하나님께서 여러분을 온갖 기쁨과 평화로 채워 주시기를 빕니다. 그리하여 성령의 능력으로 여러분에게 소망이 넘치기를 빕니다.","passage":"로마서 15:13","png":"./gifts-2027/card274.png"},
+ "1268":{"lines":["여호와여, 아침에 주님께서","제 목소리를 들으십니다.","아침에 제가 주님 앞에","기도를 올리고 기다립니다."],"ref":"시편 5:3","author":"다윗","sky":"#f2f7fb","ink":"#182f4a","accent":"#315780","scene":0,"full":"여호와여, 아침에 주님께서 제 목소리를 들으십니다. 아침에 제가 주님 앞에 기도를 올리고 기다립니다.","passage":"시편 5:3","png":"./gifts-2027/card1268.png"},
+ "1581":{"lines":["보라, 내가 새 일을 한다.","벌써 싹이 트는데","너희가 알아보지 못하느냐?","내가 광야에 길을 내고","사막에 강을 내겠다."],"ref":"이사야 43:19","author":"하나님","sky":"#f3f7ee","ink":"#153e32","accent":"#28644f","scene":1,"full":"지나간 일들을 기억하지 마라. 옛일에 마음을 두지 마라. 보라, 내가 새 일을 한다. 벌써 싹이 트는데 너희가 알아보지 못하느냐? 내가 광야에 길을 내고 사막에 강을 내겠다.","passage":"이사야 43:18-19","png":"./gifts-2027/card1581.png"},
+ "1517":{"lines":["나의 반석이시며","나의 구속자이신 여호와여,","제 입의 말과 제 마음의 묵상을","주님 앞에서 기쁘게 받아 주십시오."],"ref":"시편 19:14","author":"다윗","sky":"#f3f7ee","ink":"#153e32","accent":"#28644f","scene":1,"full":"나의 반석이시며 나의 구속자이신 여호와여, 제 입의 말과 제 마음의 묵상을 주님 앞에서 기쁘게 받아 주십시오.","passage":"시편 19:14","png":"./gifts-2027/card1517.png"},
+ "1576":{"lines":["두려워하지 마라.","내가 너와 함께 있다.","불안해하며 둘러보지 마라.","내가 네 하나님이다.","내가 너를 강하게 하고 도우며","내 의로운 오른손으로 너를 붙든다."],"ref":"이사야 41:10","author":"하나님","sky":"#f7f4fc","ink":"#352754","accent":"#655286","scene":2,"full":"두려워하지 마라. 내가 너와 함께 있다. 불안해하며 둘러보지 마라. 내가 네 하나님이다. 내가 너를 강하게 하고 도우며 내 의로운 오른손으로 너를 붙든다.","passage":"이사야 41:10","png":"./gifts-2027/card1576.png"},
+ "196":{"lines":["수고하며 무거운 짐을 진 이들아,","모두 내게 오너라.","내가 너희를 쉬게 하겠다.","내 멍에를 메고 내게 배워라.","나는 온유하고 마음이 겸손하다.","너희 영혼이 쉼을 얻을 것이다."],"ref":"마태복음 11:28-29","author":"예수님","sky":"#f7f4fc","ink":"#352754","accent":"#655286","scene":2,"full":"수고하며 무거운 짐을 진 이들아, 모두 내게 오너라. 내가 너희를 쉬게 하겠다. 내 멍에를 메고 내게 배워라. 나는 온유하고 마음이 겸손하다. 너희 영혼이 쉼을 얻을 것이다. 내 멍에는 편하고 내 짐은 가볍다.","passage":"마태복음 11:28-30","png":"./gifts-2027/card196.png"},
+ "185":{"lines":["하늘의 새들을 보아라.","씨를 뿌리지도 거두지도","창고에 모아들이지도 않지만","하늘에 계신","너희 아버지께서 먹이신다.","너희는 새들보다","훨씬 더 귀하지 않으냐?"],"ref":"마태복음 6:26","author":"예수님","sky":"#ffffff","ink":"#4a2b19","accent":"#864217","scene":3,"full":"하늘의 새들을 보아라. 씨를 뿌리지도 거두지도 창고에 모아들이지도 않지만 하늘에 계신 너희 아버지께서 먹이신다. 너희는 새들보다 훨씬 더 귀하지 않으냐?","passage":"마태복음 6:26","png":"./gifts-2027/card185.png"},
+ "1561":{"lines":["모든 눈이 주님을 바라며 기다립니다.","주님께서 때에 맞춰","그들에게 먹을 것을 주십니다.","손을 펴시고 살아 있는 모든 것이","바라는 것을 넉넉히 채워 주십니다."],"ref":"시편 145:15-16","author":"다윗","sky":"#ffffff","ink":"#4a2b19","accent":"#864217","scene":3,"full":"모든 눈이 주님을 바라며 기다립니다. 주님께서 때에 맞춰 그들에게 먹을 것을 주십니다. 손을 펴시고 살아 있는 모든 것이 바라는 것을 넉넉히 채워 주십니다.","passage":"시편 145:15-16","png":"./gifts-2027/card1561.png"},
+ "3409":{"lines":["여호와께서 친히 네 앞에서 가시고","너와 함께하실 것이다.","그분은 너를 떠나지 않으시고","버리지 않으실 것이니,","두려워하지 말고 놀라지 말라."],"ref":"신명기 31:8","author":"모세","sky":"#eff8f8","ink":"#123a40","accent":"#1c666a","scene":4,"full":"모세가 여호수아를 불러 온 이스라엘이 보는 앞에서 그에게 말하였다. “강하고 담대하라. 너는 여호와께서 이 백성의 조상들에게 주겠다고 맹세하신 땅으로 이 백성과 함께 들어가서 그 땅을 그들에게 기업으로 나누어 줄 것이다. 여호와께서 친히 네 앞에서 가시고 너와 함께하실 것이다. 그분은 너를 떠나지 않으시고 버리지 않으실 것이니, 두려워하지 말고 놀라지 말라.”","passage":"신명기 31:7-8","png":"./gifts-2027/card3409.png"},
+ "780":{"lines":["소년들도 지쳐 피곤해지고","젊은이들도 넘어지고 만다.","그러나 여호와를 기다리는 이들은","새 힘을 얻는다.","독수리처럼 날개를 치며 올라가고","달려도 피곤하지 않으며","걸어도 지치지 않는다."],"ref":"이사야 40:30-31","author":"이사야","sky":"#eff8f8","ink":"#123a40","accent":"#1c666a","scene":4,"full":"그분은 지친 이에게 힘을 주시고 기력이 없는 이에게 능력을 더하신다. 소년들도 지쳐 피곤해지고 젊은이들도 넘어지고 만다. 그러나 여호와를 기다리는 이들은 새 힘을 얻는다. 독수리처럼 날개를 치며 올라가고 달려도 피곤하지 않으며 걸어도 지치지 않는다.","passage":"이사야 40:29-31","png":"./gifts-2027/card780.png"},
+ "250":{"lines":["너희가 내 안에서 평화를 누리도록","내가 이 말을 했다.","세상에서 너희는 환난을 겪는다.","그러나 용기를 내어라.","내가 세상을 이겼다."],"ref":"요한복음 16:33","author":"예수님","sky":"#fdf4f3","ink":"#502237","accent":"#923853","scene":5,"full":"너희가 내 안에서 평화를 누리도록 내가 이 말을 했다. 세상에서 너희는 환난을 겪는다. 그러나 용기를 내어라. 내가 세상을 이겼다.","passage":"요한복음 16:33","png":"./gifts-2027/card250.png"},
+ "1589":{"lines":["너희는 기쁨으로 나아가고","평안히 인도받을 것이다.","산과 언덕은 너희 앞에서","환성을 터뜨리고","들의 모든 나무가 손뼉을 칠 것이다."],"ref":"이사야 55:12","author":"하나님","sky":"#fdf4f3","ink":"#502237","accent":"#923853","scene":5,"full":"너희는 기쁨으로 나아가고 평안히 인도받을 것이다. 산과 언덕은 너희 앞에서 환성을 터뜨리고 들의 모든 나무가 손뼉을 칠 것이다.","passage":"이사야 55:12","png":"./gifts-2027/card1589.png"}
+}
+const giftPost=new URLSearchParams(location.search).get('post')
+const giftVisit=Object.hasOwn(giftVerses,giftPost)
+const giftById=i=>String(i+1)===giftPost?giftVerses[i+1]:undefined
+const giftViews=["./gifts-2027/view0.png","./gifts-2027/view1.png","./gifts-2027/view2.png","./gifts-2027/view3.png","./gifts-2027/view4.png","./gifts-2027/view5.png"]
+for(const v of Object.values(giftVerses))v.view=giftViews[v.scene]
+const caret='<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>'
+const mobilePhrases={
+ "274": "여러분이 믿을 때 소망의 하나님께서/여러분을 온갖 기쁨과 평화로/채워 주시기를 빕니다./그리하여 성령의 능력으로/여러분에게 소망이 넘치기를 빕니다.",
+ "1268": "여호와여, 아침에 주님께서/제 목소리를 들으십니다./아침에 제가 주님 앞에/기도를 올리고 기다립니다.",
+ "1581": "보라, 내가 새 일을 한다./벌써 싹이 트는데/너희가 알아보지 못하느냐?/내가 광야에 길을 내고/사막에 강을 내겠다.",
+ "1517": "나의 반석이시며/나의 구속자이신 여호와여,/제 입의 말과 제 마음의 묵상을/주님 앞에서 기쁘게 받아 주십시오.",
+ "1576": "두려워하지 마라./내가 너와 함께 있다./불안해하며 둘러보지 마라./내가 네 하나님이다./내가 너를 강하게 하고 도우며/내 의로운 오른손으로 너를 붙든다.",
+ "196": "수고하며 무거운 짐을 진 이들아,/모두 내게 오너라./내가 너희를 쉬게 하겠다./내 멍에를 메고 내게 배워라./나는 온유하고 마음이 겸손하다./너희 영혼이 쉼을 얻을 것이다.",
+ "185": "하늘의 새들을 보아라./씨를 뿌리지도 거두지도/창고에 모아들이지도 않지만/하늘에 계신/너희 아버지께서 먹이신다./너희는 새들보다/훨씬 더 귀하지 않으냐?",
+ "1561": "모든 눈이 주님을 바라며 기다립니다./주님께서 때에 맞춰/그들에게 먹을 것을 주십니다./손을 펴시고 살아 있는 모든 것이/바라는 것을 넉넉히 채워 주십니다.",
+ "3409": "여호와께서 친히 네 앞에서 가시고/너와 함께하실 것이다./그분은 너를 떠나지 않으시고/버리지 않으실 것이니,/두려워하지 말고 놀라지 말라.",
+ "780": "소년들도 지쳐 피곤해지고/젊은이들도 넘어지고 만다./그러나 여호와를 기다리는 이들은/새 힘을 얻는다./독수리처럼 날개를 치며 올라가고/달려도 피곤하지 않으며/걸어도 지치지 않는다.",
+ "250": "너희가 내 안에서 평화를 누리도록/내가 이 말을 했다./세상에서 너희는 환난을 겪는다./그러나 용기를 내어라./내가 세상을 이겼다.",
+ "1589": "너희는 기쁨으로 나아가고/평안히 인도받을 것이다./산과 언덕은 너희 앞에서/환성을 터뜨리고/들의 모든 나무가 손뼉을 칠 것이다."
+}
+function welcomeMarkup(){
+ return `<div class="welcome" role="region" aria-labelledby="habit">
+  <h2 id="habit">습관은 그대로, 내용은 새롭게!</h2>
+  <div class="purpose">
+    <p><span>SNS는 하루에도 몇 번씩 열지만,</span> <span>성경은 한 번도 펴지 못하고 계시진 않나요?</span></p>
+    <p class="reading"><span>늘 누르던 SNS 아이콘을 옆으로 한 칸 옮기고, 그 자리에 lights를 놓아 보세요.</span> <span>평소처럼 화면을 내리면 성경과 <span class="keepWords">신앙의 선배들이</span> 남긴 글이 이어집니다.</span></p>
+  </div>
+  <p class="newYear"><span>2027년 새해에는 lights와 함께</span> <span>매일 말씀을 가까이 해보세요!</span></p>
+  <div class="byIMT">
+    <p><strong>lights</strong>는 <strong>미셔널신학연구소</strong>에서 만들었습니다.</p>
+    <a href="https://www.imt.or.kr/about" aria-label="미셔널신학연구소 더 알아보기"><strong>더 알아보기</strong><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  </div>
+</div>`
+}
+function decorateEntry(el,i,info){
+ const number=i+1
+ const text=info.lines.join(' ')
+ const more=info.passage!==info.ref
+ el.classList.add('gift')
+ el.dataset.scene=info.scene
+ el.style.setProperty('--sky',info.sky)
+ el.style.setProperty('--deep',info.ink)
+ el.style.setProperty('--hue',info.accent)
+ const view='<img class="hills" width="1440" height="576" src="'+info.view+'" fetchpriority="high" alt="">'
+ const context=more?'<button class="openPassage" aria-expanded="false" aria-controls="widerPassage">'+(number===196?'30절까지 읽기':'앞 구절도 읽기')+caret+'</button>':''
+ const group=catalog.highlights?.length?'오늘의 lights':'최근 글'
+ el.innerHTML='<div class="giftSky">'+
+  '<div class="read giftText"></div>'+
+  '<p class="giftReference">'+info.ref+'</p>'+view+'</div>'+
+  '<div class="giftActions">'+
+  '<button class="like" aria-label="좋아요" title="좋아요" aria-pressed="'+likes.includes(i)+'">'+icon('like')+'</button>'+
+  context+'<button class="share" aria-haspopup="dialog">'+icon('share')+'공유하기</button></div>'+
+  (more?'<div id="widerPassage" hidden><b>'+info.passage+'</b><p class="quote"></p></div>':'')+
+  welcomeMarkup()+
+  '<div class="dailyStart"><h2>'+group+'</h2></div>'
+ const reading=el.querySelector('.giftText')
+ const lines=mobilePhrases[number].split('/')
+ el.classList.toggle('longReading',lines.length>=7)
+ for(const line of lines){
+  const span=document.createElement('span')
+  span.textContent=line
+  if(reading.childNodes.length)reading.append(' ')
+  reading.append(span)
+ }
+ if(more){
+  const button=el.querySelector('.openPassage'),box=el.querySelector('#widerPassage')
+  const [before,after]=info.full.split(text)
+  const focus=document.createElement('strong')
+  focus.textContent=text
+  box.querySelector('p').append(before,focus,after)
+  button.onclick=()=>{
+   box.hidden=!box.hidden
+   button.setAttribute('aria-expanded',String(!box.hidden))
+   button.firstChild.data=box.hidden?(number===196?'30절까지 읽기':'앞 구절도 읽기'):'접기'
+   if(!box.hidden&&box.getBoundingClientRect().bottom>innerHeight){
+    button.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   }
+  }
+ }
+}
+async function printedCard(i,seq,cached){
+ const info=giftById(i),text=data[i][2],notice=cardCopyright()
+ const credit=info.ref
+ statusText.textContent='이미지를 불러오는 중입니다.'
+ let blob
+ try{
+  const response=await fetch(info.png,{credentials:'omit',signal:AbortSignal.timeout(15000)})
+  if(!response.ok)throw Error('card')
+  blob=await response.blob()
+  if(blob.type!=='image/png')throw Error('image')
+ }catch{
+  if(seq!==generation||!modal.open)return
+  statusText.textContent='이미지를 불러오지 못했습니다. '
+  const retry=document.createElement('button')
+  retry.textContent='다시 시도'
+  retry.onclick=()=>openCard(i)
+  statusText.append(retry)
+  return
+ }
+ if(seq!==generation||!modal.open)return
+ statusText.textContent=''
+ const file=new File([pngCredits(blob,i,credit,notice)],'lights '+credit.replaceAll(':','장 ')+'.png',{type:'image/png'})
+ const entry={text,credit,notice,alt:info.lines.join(' ')+' '+credit,file,url:URL.createObjectURL(file)}
+ if(cached)URL.revokeObjectURL(cached.url)
+ cardCache.set(i,entry)
+ if(cardCache.size>6){
+  const oldest=cardCache.keys().next().value
+  URL.revokeObjectURL(cardCache.get(oldest).url)
+  cardCache.delete(oldest)
+ }
+ useCard(entry,seq)
+}
+
 const cacheKey='lights-visible-v4'
 function readCache(){try{return JSON.parse(localStorage.getItem(cacheKey)||'{}')||{}}catch{return {}}}
 const cached=readCache()
@@ -1009,9 +1295,30 @@ const data=catalog.map.map(code=>{
 })
 // Older offline catalogs predate the first editorial exclusions.
 const unlisted=new Set(catalog.unlisted??[49,50,52])
+// Outside today's releases, keep the last published day together before dawn.
 const todayPost=catalog.today
-const highlights=(catalog.highlights?.length?catalog.highlights:[todayPost])
+const koreaDate=ms=>Math.floor((ms+32400000)/86400000)
+const releaseAt=i=>catalog.released?.[i]
+const recentDay=koreaDate(releaseAt(todayPost))
+const priorDayIDs=()=>data.flatMap(([t],i)=>{
+ const at=releaseAt(i)
+ if(!Number.isFinite(at)||i>todayPost||koreaDate(at)!==recentDay||t>2)return []
+ const local=new Date(at+32400000)
+ return local.getUTCHours()===6+6*t&&local.getUTCMinutes()===0?[i]:[]
+})
+const highlights=(catalog.highlights?.length?catalog.highlights:giftVisit?priorDayIDs():[todayPost])
  .filter(i=>Number.isInteger(i)&&data[i]&&!unlisted.has(i))
+if(giftVisit&&!highlights.length&&data[todayPost]&&!unlisted.has(todayPost))highlights.push(todayPost)
+if(giftVisit)highlights.sort((a,b)=>releaseAt(a)-releaseAt(b))
+function releaseLabel(at,now){
+ const days=koreaDate(now)-koreaDate(at)
+ const d=new Date(at+32400000)
+ if(days>1)return (d.getUTCFullYear()===new Date(now+32400000).getUTCFullYear()?'':d.getUTCFullYear()+'년 ')+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일'
+ const hr=d.getUTCHours(),min=d.getUTCMinutes()
+ const clock=(hr===12?'낮 ':hr>=12?'오후 ':'오전 ')+(hr%12||12)+'시'+(min?' '+min+'분':'')
+ return (days===1?'어제 ':'오늘 ')+clock
+}
+
 const releasePriority=new Map(highlights.map((i,n)=>[i,highlights.length-n]))
 const times=data.map((_,i)=>Number.isFinite(catalog.released?.[i])?new Date(catalog.released[i]).toISOString():undefined),tags=[]
 const savedRows=new Map()
@@ -1028,7 +1335,7 @@ function storeRows(items,save=true){
   if(!Number.isInteger(i)||!data[i]||catalog.map[i]!==code||!safeString(q)||!safeString(pos)||!safeString(r)||!Number.isFinite(Date.parse(at))||!Array.isArray(features))continue
   if(typeof url!=='string'||!url.startsWith('https://'))continue
   if(data[i][0]===5&&!url.startsWith('https://labs.bible.org/'))continue
-  data[i][1]=pos;data[i][2]=paragraphText(data[i][4],q);data[i][5]=url;times[i]=new Date(at).toISOString()
+  data[i][1]=pos;data[i][2]=giftById(i)?.full??paragraphText(data[i][4],q);data[i][5]=url;times[i]=new Date(at).toISOString()
   tags[i]=features.filter(n=>Number.isInteger(n)&&n>=0&&n<64)
   savedRows.delete(i);savedRows.set(i,row)
  }
@@ -1041,6 +1348,23 @@ function storeRows(items,save=true){
 }
 // Older caches use the same 48 English IDs for a different edition.
 if(Array.isArray(cached.items))storeRows(cached.items.filter(row=>Array.isArray(row)&&(data[row[0]]?.[0]!==5||String(row[3]).startsWith('https://labs.bible.org/'))),false)
+if(giftVisit){
+ const giftRows=[
+  [184,"6:26","하늘의 새들을 보아라. 씨를 뿌리지도 거두지도 창고에 모아들이지도 않지만 하늘에 계신 너희 아버지께서 먹이신다. 너희는 새들보다 훨씬 더 귀하지 않으냐?","https://github.com/morphgnt/sblgnt/blob/master/61-Mt-morphgnt.txt#L2968-L2995","","2026-12-18T01:40:30Z",[7],7],
+  [195,"11:28-30","수고하며 무거운 짐을 진 이들아, 모두 내게 오너라. 내가 너희를 쉬게 하겠다. 내 멍에를 메고 내게 배워라. 나는 온유하고 마음이 겸손하다. 너희 영혼이 쉼을 얻을 것이다. 내 멍에는 편하고 내 짐은 가볍다.","https://github.com/morphgnt/sblgnt/blob/master/61-Mt-morphgnt.txt#L6036-L6080","","2026-12-18T01:40:30Z",[8,12],7],
+  [249,"16:33","너희가 내 안에서 평화를 누리도록 내가 이 말을 했다. 세상에서 너희는 환난을 겪는다. 그러나 용기를 내어라. 내가 세상을 이겼다.","https://github.com/morphgnt/sblgnt/blob/master/64-Jn-morphgnt.txt#L12151-L12169","","2026-12-18T01:40:30Z",[3,5],13],
+  [273,"15:13","소망의 하나님께서 믿는 가운데 여러분을 온갖 기쁨과 평화로 채워 주시기를 빕니다. 그리하여 성령의 능력으로 여러분에게 소망이 넘치기를 빕니다.","https://github.com/morphgnt/sblgnt/blob/master/66-Ro-morphgnt.txt#L6319-L6343","","2026-12-18T01:40:30Z",[3,6,10],0],
+  [779,"40:29-31","그분은 지친 이에게 힘을 주시고 기력이 없는 이에게 능력을 더하신다. 소년들도 지쳐 피곤해지고 젊은이들도 넘어지고 만다. 그러나 여호와를 기다리는 이들은 새 힘을 얻는다. 독수리처럼 날개를 치며 올라가고 달려도 피곤하지 않으며 걸어도 지치지 않는다.","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Isa.xml#L11307-L11339","","2026-12-18T05:10:46Z",[],66],
+  [1267,"5:3","여호와여, 아침에 주님께서 제 목소리를 들으십니다. 아침에 제가 주님 앞에 기도를 올리고 기다립니다.","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Ps.xml#L717-L727","","2026-12-20T10:50:00+09:00",[7],38],
+  [1516,"19:14","나의 반석이시며 나의 구속자이신 여호와여, 제 입의 말과 제 마음의 묵상을 주님 앞에서 기쁘게 받아 주십시오.","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Ps.xml#L2959-L2971","","2026-12-20T10:50:00+09:00",[12],38],
+  [1560,"145:15-16","모든 눈이 주님을 바라며 기다립니다. 주님께서 때에 맞춰 그들에게 먹을 것을 주십니다. 손을 펴시고 살아 있는 모든 것이 바라는 것을 넉넉히 채워 주십니다.","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Ps.xml#L23910-L23925","","2026-12-20T10:50:00+09:00",[7,9],38],
+  [1575,"41:10","두려워하지 마라. 내가 너와 함께 있다. 불안해하며 둘러보지 마라. 내가 네 하나님이다. 내가 너를 강하게 하고 도우며 내 의로운 오른손으로 너를 붙든다.","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Isa.xml#L11457-L11469","","2026-12-20T10:50:00+09:00",[3],107],
+  [1580,"43:18-19","지나간 일들을 기억하지 마라. 옛일에 마음을 두지 마라. 보라, 내가 새 일을 한다. 벌써 싹이 트는데 너희가 알아보지 못하느냐? 내가 광야에 길을 내고 사막에 강을 내겠다.","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Isa.xml#L12284-L12304","","2026-12-20T10:50:00+09:00",[12],107],
+  [1588,"55:12","너희는 기쁨으로 나아가고 평안히 인도받을 것이다. 산과 언덕은 너희 앞에서 환성을 터뜨리고 들의 모든 나무가 손뼉을 칠 것이다.","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Isa.xml#L15602-L15615","","2026-12-20T10:50:00+09:00",[3,10],107],
+  [3408,"31:7-8","모세가 여호수아를 불러 온 이스라엘이 보는 앞에서 그에게 말하였다. “강하고 담대하라. 너는 여호와께서 이 백성의 조상들에게 주겠다고 맹세하신 땅으로 이 백성과 함께 들어가서 그 땅을 그들에게 기업으로 나누어 줄 것이다. 여호와께서 친히 네 앞에서 가시고 너와 함께하실 것이다. 그분은 너를 떠나지 않으시고 버리지 않으실 것이니, 두려워하지 말고 놀라지 말라.”","https://github.com/openscriptures/morphhb/blob/db6c5c9b46b8f39346f10915ddb1a70dcd429901/wlc/Deut.xml#L13460-L13504","","2026-12-22T04:51:00Z",[1,3],64]
+ ]
+ storeRows(giftRows.filter(row=>giftById(row[0])&&!savedRows.has(row[0])),false)
+}
 const ready=i=>typeof data[i]?.[2]==='string'
 const waiting=new Map()
 async function fetchItems(ids){
@@ -2375,7 +2699,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.50'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.51'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2806,16 +3130,13 @@ function postAge(ms,now=Date.now()){
  const year=date.getUTCFullYear()
  return (year===new Date(now+32400000).getUTCFullYear()?'':year+'년 ')+(date.getUTCMonth()+1)+'월 '+date.getUTCDate()+'일'
 }
-// Printed 2027 bookmarks use the same 1-based post numbers as ordinary links.
-const bookmarkPosts=new Set([274,1268,1581,1517,1576,196,185,1561,3409,780,250,1589])
-const pageOpenedAt=Math.floor(performance.timeOrigin)||Date.now()
-function timeDetails(i,now,openedAt=0){
+function timeDetails(i,now){
  const released=Date.parse(times[i])
  const at=schedule.slots[i]
  const assigned=at&&at<=now
- const ms=openedAt||(assigned?assignedAt(i):released)
+ const ms=assigned?assignedAt(i):released
  const format=t=>new Date(t+32400000).toISOString().slice(0,16).replace('T',' ')+' KST'
- const prefix=openedAt?'링크 열람 ':assigned?'내 피드 배정 ':''
+ const prefix=assigned?'내 피드 배정 ':''
  const full=(prefix?prefix+format(ms)+' · ':'')+'lights 공개 '+format(released)
  return {stamp:new Date(ms).toISOString(),label:postAge(ms,now),full}
 }
@@ -2828,16 +3149,20 @@ function updatePostTimes(){
  clearTimeout(ageTimer)
  if(document.hidden)return
  const now=Date.now()
+ const withGift=!!feed.firstElementChild?.classList.contains('gift')
  let delay=60000
  for(const list of [feed,timeline]){
   const rows=[...list.querySelectorAll('time.date')].map(el=>{
    const i=+el.dataset.post
-   const openedAt=list===feed&&bookmarkPosts.has(i+1)&&el.closest('article[data-shared="true"]:first-child')?pageOpenedAt:0
-   const details=timeDetails(i,now,openedAt)
-   return {el,...details,openedAt,at:Date.parse(details.stamp)}
+   const details=timeDetails(i,now)
+   if(withGift&&list===feed&&Number.isFinite(Date.parse(times[i]))){
+    details.stamp=times[i]
+    details.label=releaseLabel(Date.parse(times[i]),now)
+    details.full='lights 공개 '+new Date(Date.parse(times[i])+32400000).toISOString().slice(0,16).replace('T',' ')+' KST'
+   }
+   return {el,...details,at:Date.parse(details.stamp)}
   })
-  const newest=rows.find(row=>row.openedAt&&row.label==='방금')||
-   rows.reduce((top,row)=>!top||row.at>top.at?row:top,null)
+  const newest=rows.reduce((top,row)=>!top||row.at>top.at?row:top,null)
   for(const row of rows){
    const {el,stamp,full,at}=row
    const elapsed=Math.max(0,now-at)
@@ -3226,7 +3551,8 @@ function switchTo(view){
    const id=+el.dataset.id
    if(el.classList.contains('pendingPost'))continue
    el.querySelector('.like').setAttribute('aria-pressed',likes.includes(id))
-   el.querySelector('.follow').outerHTML=followBtn('a'+source(id).author)
+   const follow=el.querySelector('.follow')
+   if(follow)follow.outerHTML=followBtn('a'+source(id).author)
   }
   queue=queue.filter(match)
   for(const el of [...feed.children])if(!el.dataset.shared&&!match(+el.dataset.id))el.remove()
@@ -3284,6 +3610,16 @@ function onScroll(){
 addEventListener('scroll',onScroll,{passive:true})
 header.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))resetHeader()})
 function syncFeedOrder(){
+ const entry=feed.querySelector('article.gift')
+ if(entry){
+  untrack(entry)
+  // Restore normal home order when the reader explicitly refreshes the feed.
+  const home=(catalog.highlights?.length?catalog.highlights:[todayPost])
+   .filter(i=>Number.isInteger(i)&&data[i]&&!unlisted.has(i))
+  highlights.splice(0,highlights.length,...home)
+  releasePriority.clear()
+  home.forEach((id,n)=>releasePriority.set(id,home.length-n))
+ }
  syncSchedule()
  const ordered=orderedFeed(Date.now())
  const existing=new Map([...feed.children].map(el=>[+el.dataset.id,el]))
@@ -3638,6 +3974,7 @@ function drawVerses(ctx,groups,family,ink){
 }
 const generalTitles=new Set(['『고백록』','『변증』','『직무론』','『이단 논박』','『성령에 관하여』','『기도에 관하여』','『말씀의 성육신에 관하여』'])
 function shareCredit(i){
+ if(giftById(i))return giftById(i).ref
  const [t,pos]=data[i],{author,work}=source(i)
  if(tgc(i))return source(i).author+' · '+work
  const ref=work+' '+pos+(t===5?' (NET)':'')
@@ -3847,6 +4184,7 @@ async function openCard(i){
   useCard(cached,seq)
   return
  }
+ if(giftById(i))return printedCard(i,seq,cached)
  try{await loadCardFonts(i)}catch{
   if(seq!==generation)return
   statusText.textContent='글꼴을 불러오지 못했습니다. '
@@ -3905,6 +4243,8 @@ function openSharedPost(){
 }
 function expandSharedPost(el){
  el.dataset.shared='true'
+ const i=+el.dataset.id
+ if(giftById(i)){decorateEntry(el,i,giftById(i));return}
  const more=el.querySelector('.expand')
  if(more){
   more.setAttribute('aria-expanded','true')

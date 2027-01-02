@@ -1,12 +1,12 @@
-const name='missionalbible-lights-shell-65'
+const name='missionalbible-lights-shell-66'
 const root=new URL('./',self.location.href).href
 const page=new URL('index.html',root).href
 const offline=['site.webmanifest?v=10','dark.webmanifest?v=1','icon-192.png?v=7','icon-512.png?v=7','apple-touch-icon.png?v=7','favicon.svg?v=7','favicon.png?v=7']
  .map(path=>new URL(path,root).href)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(name)
- const response=await fetch(page+'?shell=65',{cache:'reload'})
- if(!response.ok||!(await response.clone().text()).includes('name="lights-release" content="1.0.50"'))throw Error('Missing release')
+ const response=await fetch(page+'?shell=66',{cache:'reload'})
+ if(!response.ok||!(await response.clone().text()).includes('name="lights-release" content="1.0.51"'))throw Error('Missing release')
  await cache.put(page,response)
  await Promise.allSettled(offline.map(url=>cache.add(new Request(url,{cache:'reload'}))))
  await self.skipWaiting()
@@ -44,6 +44,19 @@ async function installManifest(){
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url)
  if(req.method!=='GET'||url.origin!==self.location.origin)return
+ if(url.href.startsWith(root+'gifts-2027/')&&/^(?:card\d+|view[0-5]|night[0-5])\.png$/.test(url.href.slice((root+'gifts-2027/').length))){
+  event.respondWith((async()=>{
+   const cache=await caches.open(name)
+   const hit=await cache.match(req)
+   if(hit)return hit
+   const response=await fetch(req)
+   if(response.ok&&response.headers.get('content-type')?.includes('image/png')){
+    try{await cache.put(req,response.clone())}catch{}
+   }
+   return response
+  })())
+  return
+ }
  if(url.pathname===manifestPath){
   event.respondWith(installManifest().catch(()=>fetch(req)))
   return
