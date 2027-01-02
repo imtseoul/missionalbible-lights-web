@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-1nP8fjU8R0sYC6galbxB5QIUhBDdHfGqjfEDNgy9wlI='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="lights-release" content="1.0.51">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; worker-src 'self'; script-src 'sha256-Lnly21FB1wIK4cJWjxr5/KPgWyM1FPxELMbm/raiGuo='; connect-src 'self' https://missionalbible-lights-api.imtseoul.workers.dev; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="lights-release" content="1.0.52">
 <meta name="referrer" content="no-referrer">
 <meta name="application-name" content="lights">
 <meta name="mobile-web-app-capable" content="yes">
@@ -986,7 +986,7 @@ main > section:has(> .gift:first-child){padding-top:0}
  <div class="pane" data-page="policies" data-title="개인정보와 이용 조건" hidden>
   <div id="optionalStats" hidden>
    <label class="switchLine">방문 통계 참여<input type="checkbox" role="switch" data-pref="stats" aria-describedby="statsHelp"></label>
-   <p id="statsHelp">기본값은 켜짐입니다. 글을 보며 화면을 조작하면 이전 방문 여부를 하루 한 번 보냅니다. 꺼도 모든 기능을 이용할 수 있습니다.</p>
+   <p id="statsHelp">글을 보며 화면을 조작하면 방문과 재방문, 책갈피와 공유 링크 이용을 집계합니다. 기본값은 켜짐이며 꺼도 모든 기능을 이용할 수 있습니다.</p>
    <div id="devExcluded" hidden><p>이 브라우저는 개발용으로 지정되어 방문 통계에서 제외됩니다.</p><button class="prefLink" data-action="endDev">개발용 제외 해제</button></div>
   </div>
   <button class="prefRow" data-go="privacy"  data-symbol="shield">개인정보 처리 안내</button>
@@ -996,7 +996,7 @@ main > section:has(> .gift:first-child){padding-top:0}
   <p>이용 문의 · <a href="mailto:info@imt.or.kr">info@imt.or.kr</a></p>
  </div>
  <div class="pane prose" data-page="privacy" data-title="개인정보 처리 안내" hidden>
-  <p class="stamp">lights · 2026년 12월 20일</p>
+  <p class="stamp">lights · 2027년 1월 2일</p>
   <h3>좋아요와 추천</h3>
   <p>처음에는 좋아요를 누른 글과 관련된 글과 계정을 추천합니다. 이 브라우저에서 추천할 글을 고릅니다. 설정의 ‘피드 추천’에서 ‘좋아요 반영’을 꺼도 좋아요 목록은 유지됩니다.</p>
   <h3>읽기 기록은 선택 사항입니다</h3>
@@ -1008,10 +1008,11 @@ main > section:has(> .gift:first-child){padding-top:0}
   <p>피드를 요청할 때 추천 비중, 랜덤 추천 여부, 새로고침 단계와 첫 요청 여부를 보냅니다. 글을 불러올 때는 글 번호를, 프로필에서 검색할 때는 계정과 검색어를 보냅니다.</p>
   <p>사용자 이름, 좋아요와 팔로우 목록, 읽기 기록과 백업 파일은 추천 서버에 보내지 않습니다.</p>
   <h3>방문 통계</h3>
-  <p>미셔널신학연구소는 lights의 이용 규모와 재방문 추이를 파악하기 위해 공식 사이트에서 방문 통계를 집계합니다. 기본값은 켜짐이며, 이전에 저장된 꺼짐 설정은 유지됩니다.</p>
-  <p>글이 화면에 보일 때 터치, 클릭, 마우스 휠 또는 탐색 키를 사용하면 한국 시간으로 하루 한 번 이 브라우저의 이전 방문 여부만 전송합니다. 어떤 글을 읽었는지, 화면에서 무엇을 눌렀는지, 사용자 이름이나 식별자는 방문 통계에 포함하지 않습니다.</p>
-  <p>브라우저의 로컬 저장소에 마지막 집계 날짜를 저장합니다. 같은 브라우저의 여러 사용자가 날짜를 공유하므로 통계는 실제 인원과 다를 수 있습니다. 개발용으로 지정한 브라우저와 자동 점검은 제외합니다.</p>
-  <p>방문 통계는 Cloudflare에서 처리하며 서버에는 날짜별 방문·재방문 합계만 최대 90일간 보관합니다. 설정에서 ‘개인정보와 이용 조건’의 ‘방문 통계 참여’를 끄면 마지막 집계 날짜를 지우고 해당 사용자의 전송을 멈춥니다. 이미 합산된 수치는 유지됩니다. 꺼도 모든 기능을 이용할 수 있습니다.</p>
+  <p>공식 웹에서 글을 보며 화면을 터치하거나 스크롤하면 한국 시간으로 하루 한 번 이전 방문 여부를 보냅니다. 2027년 책갈피에 실린 말씀은 인쇄된 주소와 공유 표시가 붙은 링크를 구분해 셉니다. 브라우저마다 경로별로 하루 한 번만 집계합니다. 표시 없이 전달된 주소는 책갈피 방문에 포함될 수 있습니다.</p>
+  <p>책갈피 주소를 처음 이용했는지, 첫 이용 다음 날부터 30일 안에 lights를 다시 이용했는지 확인합니다. 이 기간에 처음 돌아온 날에는 며칠 만에 돌아왔는지 보내 7일과 30일 이내 재방문율을 계산합니다.</p>
+  <p>브라우저에는 마지막 집계일, 경로별 집계일과 첫 책갈피 방문일을 저장합니다. 처음 돌아오거나 30일이 지난 뒤 이용하면 첫 방문일 대신 이미 집계했다는 표시만 남깁니다. 같은 브라우저에서는 여러 사용자가 기록을 공유합니다. 개발용 브라우저와 자동 점검은 제외합니다.</p>
+  <p>방문 통계는 Cloudflare에서 처리합니다. 방문 통계에는 글 번호, 읽은 내용, 사용자 이름이나 개인 식별자를 포함하지 않습니다. 서버에는 날짜별 합계만 최대 90일간 보관합니다.</p>
+  <p>방문 통계 참여는 기본으로 켜져 있으며 기존에 꺼 둔 설정은 유지합니다. 설정의 ‘개인정보와 이용 조건’에서 ‘방문 통계 참여’를 끄면 이 브라우저의 방문 통계 기록을 지우고 해당 사용자의 전송을 멈춥니다. 이미 합산된 수치는 유지되며 모든 기능을 계속 이용할 수 있습니다.</p>
   <h3>기록을 끄거나 지우려면</h3>
   <p>‘피드 추천’에서 추천을 초기화하면 이전 좋아요와 읽기 기록을 새 추천에서 제외합니다. 기존 기록은 삭제되지 않습니다.</p>
   <p>‘사용자 관리’에서 현재 사용자의 기록과 설정을 지울 수 있습니다. 브라우저의 사이트 데이터를 삭제하면 같은 사이트에 저장한 다른 사용자의 기록도 지워질 수 있습니다. 내려받은 백업 파일은 별도로 삭제하세요.</p>
@@ -1547,6 +1548,42 @@ function postInView(){
   return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight
  })
 }
+// These URLs were printed before sharing got a separate source marker.
+const giftStatsKey='lights-gift-2027-stats'
+function entrySource(query,hash,known){
+ if(!known||hash||query.getAll('post').length!==1)return ''
+ if(query.get('src')==='share')return 'share'
+ return [...query.keys()].every(k=>k==='post')?'qr':''
+}
+const landingSource=entrySource(params,location.hash,giftVisit)
+let landingCounted=false
+function clearVisitDays(){
+ localStorage.removeItem(visitKey)
+ localStorage.removeItem(giftStatsKey)
+}
+function visitPlan(now,before,stored,source){
+ const body={},gift={}
+ if(before!==now)body.again=before>0&&before<now
+ for(const k of ['qr','share','first']){
+  if(Number.isInteger(stored?.[k])&&stored[k]>0&&stored[k]<=now)gift[k]=stored[k]
+ }
+ // After the first return (or expiry) we need only the fact that QR was seen.
+ if(stored?.first===true)gift.first=true
+ if(source&&gift[source]!==now){
+  body.entry=source
+  gift[source]=now
+  if(source==='qr'&&!gift.first){
+   gift.first=now
+   body.entry='first'
+  }
+ }
+ if(Number.isInteger(gift.first)&&now>gift.first){
+  const elapsed=now-gift.first
+  if(elapsed<=30)body.returnAfter=elapsed
+  gift.first=true
+ }
+ return {body,gift}
+}
 async function countVisit(event){
  if(!event.isTrusted||!production||visitTest||automated||!prefs.stats||visitBusy||recordedDay===day()||!navigator.onLine)return
  if(event.target.closest?.('header button,.profilebar button,dialog,input,select,textarea')||event.ctrlKey||event.metaKey||event.altKey)return
@@ -1556,17 +1593,27 @@ async function countVisit(event){
  try{
   const count=async()=>{
    if(!prefs.stats||document.hidden||localStorage.getItem(devKey)==='1'||readStore(prefsKey,{})?.stats===false)return
-   const now=day(),prior=localStorage.getItem(visitKey),before=Number(prior)
-   if(before===now){recordedDay=now;return}
-   // Reserve the day before sending. No event or post data leaves the browser.
-   localStorage.setItem(visitKey,String(now))
+   const now=day(),prior=localStorage.getItem(visitKey),old=localStorage.getItem(giftStatsKey)
+   const {body,gift}=visitPlan(now,Number(prior),readStore(giftStatsKey,null),landingCounted?'':landingSource)
+   const updated=Object.keys(gift).length?JSON.stringify(gift):null
+   // Reserve before sending, including browsers without Web Locks. Do not restore after opt-out.
+   const reserved=[]
+   function reserve(key,value,previous){
+    if(previous===value||value===null)return
+    localStorage.setItem(key,value)
+    reserved.push([key,value,previous])
+   }
    try{
-    await call('visit',{again:before>0&&before<now})
+    reserve(visitKey,String(now),prior)
+    reserve(giftStatsKey,updated,old)
+    if(Object.keys(body).length)await call('visit',body)
     recordedDay=now
+    landingCounted=true
    }catch{
-    if(localStorage.getItem(visitKey)===String(now)){
-     if(prior===null)localStorage.removeItem(visitKey)
-     else localStorage.setItem(visitKey,prior)
+    for(const [key,value,previous] of reserved){
+     if(localStorage.getItem(key)!==value)continue
+     if(previous===null)localStorage.removeItem(key)
+     else localStorage.setItem(key,previous)
     }
    }
   }
@@ -2699,7 +2746,7 @@ $('#settingsButton').innerHTML=icon('gear')
 $('#prefsBack').innerHTML=icon('right')
 $('#closeJournal').innerHTML=icon('close')
 $('.aboutLogo').append($('#logo svg').cloneNode(true))
-for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.51'
+for(const node of journal.querySelectorAll('[data-version]'))node.textContent='버전 1.0.52'
 for(const node of journal.querySelectorAll('[data-symbol]'))node.insertAdjacentHTML('afterbegin',icon(node.dataset.symbol))
 for(const node of journal.querySelectorAll('.prefRow'))node.insertAdjacentHTML('beforeend',icon(node.matches('a')?'external':'right').replace('<svg ','<svg class="chev" '))
 for(const a of journal.querySelectorAll('a[href^="https://"]')){a.target='_blank';a.rel='noopener noreferrer'}
@@ -2844,7 +2891,7 @@ $('#eraseData').onclick=()=>{
   }else if(actionToConfirm==='erase'){
    if(current.id)localStorage.setItem(readersKey,JSON.stringify(readers.slice(1).filter(r=>r.id!==current.id)))
    else localStorage.removeItem('lights-default-name')
-   if(prefs.stats)localStorage.removeItem(visitKey)
+   if(prefs.stats)clearVisitDays()
    leaving=true
    active.clear()
    for(const k of [likeKey,key,followKey,storageKey,eventKey,prefsKey,refreshKey,scheduleKey,personal('lights-speakers')])localStorage.removeItem(k)
@@ -2911,7 +2958,7 @@ journal.addEventListener('change',e=>{
  if(e.target.dataset.pref==='personalize')prefs.likeNotice=true
  syncSwitches()
  if(e.target.dataset.pref==='stats'){
-  if(!prefs.stats)try{localStorage.removeItem(visitKey)}catch{}
+  if(!prefs.stats)try{clearVisitDays()}catch{}
  }
  savePrefs()
 })
@@ -4223,6 +4270,7 @@ async function openCard(i){
 function postURL(i){
  const url=new URL($('link[rel=canonical]').href)
  url.searchParams.set('post',String(i+1))
+ if(Object.hasOwn(giftVerses,i+1))url.searchParams.set('src','share')
  return url.href
 }
 function openSharedPost(){
